@@ -7,7 +7,7 @@
 **Direct file sharing and chat over your local network for Windows and Android.**
 
 [![Release](https://img.shields.io/github/v/release/unqale/localbridge?style=for-the-badge)](https://github.com/unqale/localbridge/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/unqale/localbridge/total?style=for-the-badge)](https://github.com/unqale/localbridge/releases)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%26%20Android-2563EB?style=for-the-badge)](#download)
 [![Built with Flutter](https://img.shields.io/badge/Built%20with-Flutter-02569B?style=for-the-badge&logo=flutter)](https://flutter.dev)
 
 [Download](#download) | [Features](#key-capabilities) | [Quick start](#quick-start) | [Build & test](#build-from-source) | [Security](#security--reliability)
