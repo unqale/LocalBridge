@@ -1,170 +1,417 @@
 <div align="center">
-  <img src="assets/brand/logo.png" width="100" height="100" alt="LocalBridge logo" />  <h1>LocalBridge</h1>  <p><strong>Share files. Connect devices. Stay local.</strong></p>
-  <p>Direct file sharing and device-to-device messaging for Windows and Android.</p>  <a href="https://github.com/unqale/LocalBridge/releases"><img alt="Version 3.0.6 Beta" src="https://img.shields.io/badge/Version-3.0.6%20Beta-2563EB?style=flat-square" /></a>
-<a href="#download"><img alt="Windows and Android" src="https://img.shields.io/badge/Platforms-Windows%20%7C%20Android-475569?style=flat-square" /></a>
-<a href="https://flutter.dev"><img alt="Flutter" src="https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" /></a>
-<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" /></a>
-  <br />
-  <br />
-  <a href="https://github.com/unqale/LocalBridge/releases"><strong>Download LocalBridge</strong></a>
-· <a href="#quick-start">Quick start</a>
-· <a href="#features">Features</a>
-· <a href="#build-from-source">Build from source</a>
-· <a href="#security--privacy">Security</a>
-</div>Overview
-LocalBridge connects devices on the same local network, making it easy to send files, exchange messages and share downloads with a browser. Local transfers do not require an account, cloud storage or an internet connection.
 
-Discover nearby devices, select what to share and send it directly. With Bridge Chat, approved peers can exchange messages. With Share via Link, recipients can download files using their browser without installing LocalBridge.
-[!IMPORTANT]
-LocalBridge 3.0.6 Beta is a preview for Windows and Android, focused on local-network use. Internet connections remain experimental. A hosted relay, public Desk Code lookup and remote desktop control are not included. Linux desktop support is unverified, and no Linux download is available.
+<img src="assets/brand/logo.png" width="100" height="100" alt="LocalBridge Logo" />
 
-Features
-Capability	Description
-Device discovery	Discover nearby devices with live scan status and priority probing of known devices.
-Direct file sharing	Transfer files between Windows and Android on the local network.
-File staging	Review, add or remove files before sending them.
-Bridge Chat	Exchange messages with peers after connection approval.
-Share via Link	Share browser-accessible download links and locally generated QR codes.
-Transfer recovery	Cancel active sends or retry unacknowledged files after a failure.
-Transfer history	Search, filter and inspect sent and received transfers.
-Localization	English, Turkish, Russian, German, Spanish and French.
+# LocalBridge
 
+**Share files. Connect devices. Stay local.**
 
-A more deliberate transfer experience
-LocalBridge gives you a chance to inspect a transfer before it begins.
-- Windows: Drag files or folders directly from File Explorer, or use the native file dialog.
-- Android: Select files through the native Android picker and review them in a dedicated staging bottom sheet.
-- Before sending: Inspect the target device, filenames, file categories and individual sizes. Add more files, remove individual items or clear the queue.
-- Image previews: Lightweight thumbnails for eligible images up to 25 MB, using ResizeImage.
-- Recovery: Cancel an active send or retry after failure. Files without a delivery acknowledgement remain in the queue.
-Share without installing an app
-Share via Link creates a browser-accessible download link for recipients on the same network. QR codes are generated entirely on the device using qr_flutter, without sending local URLs to an external QR service.
+Direct file sharing and device-to-device messaging for Windows and Android.
 
-Optional PIN protection, attempt limits, extension filters and automatic expiry give the sender additional control over a shared link.
-A clearer record of your activity
-Transfer history supports filename and peer searches, filters for all, sent or received items, and completed, failed or cancelled states. Open the saved file's location directly, with missing-file detection when it is no longer available.
-Download
-Open GitHub Releases and select LocalBridge 3.0.6 Beta. The Latest release link identifies the stable release rather than necessarily the newest beta.
-Platform	Release asset
-Windows · x64	LocalBridge-v3.0.6-beta-windows.zip
-Android · ARM64	LocalBridge-v3.0.6-beta-android-arm64-v8a.apk
-Android · ARMv7	LocalBridge-v3.0.6-beta-android-armeabi-v7a.apk
-Android · x86-64	LocalBridge-v3.0.6-beta-android-x86_64.apk
-Android · Universal	LocalBridge-v3.0.6-beta-android-universal.apk
+[![Version](https://img.shields.io/badge/Version-3.0.6%20Beta-2563EB?style=flat-square)](https://github.com/unqale/LocalBridge/releases)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Android-475569?style=flat-square)](#download)
+[![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
+[![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](LICENSE)
 
+[**Download LocalBridge**](https://github.com/unqale/LocalBridge/releases) · [Features](#features) · [Quick Start](#quick-start) · [Build](#build-from-source) · [Security](#security--privacy)
 
-Windows
-Extract the ZIP archive and launch LocalBridge.exe from the extracted folder. Keep the accompanying DLLs and data directory alongside the executable.
-Android
-Choose the ARM64 APK if your device supports it, or use the universal APK if you are unsure which architecture you need.
-[!NOTE]
-Beta APKs use a debug signing certificate. Android requires matching signing certificates for an in-place update.
+</div>
 
-Quick start
-1. Open LocalBridge on both devices and connect them to the same local network.
-2. Select the receiving device in Devices.
-3. Choose Send to stage files, or open Bridge Chat to start a conversation.
-4. Review and approve the incoming transfer or connection on the receiving device, as required by its settings.
-To share with a browser, open Share via Link and let the recipient open the generated link or scan its QR code from the same network.
-Devices not appearing?
-- Confirm that both devices are connected to the same local network.
-- Check that both use the same application port (default: 53317).
+---
+
+## Overview
+
+**LocalBridge** is an open-source application that connects devices directly over a local network.
+
+Transfer files, discover nearby devices, exchange messages and share downloads through a browser — without requiring an account, cloud storage or an internet connection for local operations.
+
+Built with Flutter and native platform integrations, LocalBridge aims to deliver a consistent experience across Windows and Android.
+
+> [!IMPORTANT]
+> **LocalBridge 3.0.6 Beta** is a preview release focused on local-network connectivity. Internet connections remain experimental. Hosted relay services, public Desk Code lookup and remote desktop control are not currently included.
+
+## Features
+
+| Capability | Description |
+| :--- | :--- |
+| Device Discovery | Discover nearby devices with live network scanning. |
+| Direct File Sharing | Transfer files directly between Windows and Android. |
+| File Staging | Review and manage files before sending. |
+| Bridge Chat | Exchange messages with approved peers. |
+| Share via Link | Share files through browser-accessible links. |
+| Offline QR Codes | Generate QR codes locally without external services. |
+| Transfer Recovery | Cancel active transfers or retry failed files. |
+| Transfer History | Search, filter and inspect previous transfers. |
+| Trusted Devices | Manage approved connections and trusted peers. |
+| Localization | Available in six languages. |
+
+### Device Discovery
+
+Discover compatible devices connected to the same local network.
+
+- Live network scan status.
+- Priority probing of known devices.
+- Compact network controls.
+- Device-specific actions.
+- Windows and Android interoperability.
+
+### File Transfer
+
+LocalBridge provides a dedicated file staging experience before a transfer begins.
+
+**Windows**
+
+- Native file selection.
+- Drag and drop directly from File Explorer.
+- File and folder staging.
+- Native Windows integration through `WM_DROPFILES`.
+
+**Android**
+
+- Native Android system file picker.
+- Dedicated file staging bottom sheet.
+- Responsive mobile interface.
+
+**Transfer controls**
+
+- Review the destination device.
+- Inspect filenames and individual file sizes.
+- Add or remove files from the queue.
+- Preview supported images up to 25 MB.
+- Cancel active transfers.
+- Retry files that have not been acknowledged.
+
+### Bridge Chat
+
+Exchange messages directly with approved devices on your local network.
+
+Chat requires an approved connection. Messages are transmitted over the existing local-network transport.
+
+### Share via Link
+
+Share files with someone who does not have LocalBridge installed.
+
+Recipients can access shared files using their browser while connected to the same network.
+
+Supported controls:
+
+- Optional PIN protection.
+- Download approval.
+- Download limits.
+- File extension filters.
+- Automatic link expiration.
+- Offline QR code generation.
+
+QR codes are generated locally using `qr_flutter`. Local network URLs are not sent to external QR services.
+
+### Transfer History
+
+Keep track of previous transfers through a searchable history interface.
+
+| Filter | Description |
+| :--- | :--- |
+| All | Display all recorded transfers. |
+| Sent | Display outgoing transfers. |
+| Received | Display incoming transfers. |
+| Completed | Inspect successful transfers. |
+| Failed | Inspect unsuccessful transfers. |
+| Cancelled | Inspect cancelled transfers. |
+
+Search by filename or device name and open the saved file location directly.
+
+## Download
+
+Download LocalBridge from the official [GitHub Releases](https://github.com/unqale/LocalBridge/releases) page.
+
+### Version 3.0.6 Beta
+
+| Platform | Architecture | Package |
+| :--- | :--- | :--- |
+| Windows | x64 | `LocalBridge-v3.0.6-beta-windows.zip` |
+| Android | ARM64 | `LocalBridge-v3.0.6-beta-android-arm64-v8a.apk` |
+| Android | ARMv7 | `LocalBridge-v3.0.6-beta-android-armeabi-v7a.apk` |
+| Android | x86-64 | `LocalBridge-v3.0.6-beta-android-x86_64.apk` |
+| Android | Universal | `LocalBridge-v3.0.6-beta-android-universal.apk` |
+
+### Windows Installation
+
+1. Download the Windows ZIP package.
+2. Extract the archive.
+3. Open the extracted directory.
+4. Launch `LocalBridge.exe`.
+
+Keep the accompanying DLL files and `data` directory alongside the executable.
+
+### Android Installation
+
+Download the APK matching your device architecture.
+
+For compatible modern Android devices, select ARM64. If you are unsure, use the universal APK.
+
+> [!NOTE]
+> Beta APKs use a debug signing certificate. Android requires matching signing certificates for in-place application updates.
+
+## Quick Start
+
+1. Launch LocalBridge on both devices.
+2. Connect both devices to the same local network.
+3. Open the **Devices** section.
+4. Select the destination device.
+5. Choose **Send** or **Bridge Chat**.
+6. Review and approve the incoming request on the receiving device.
+
+For browser-based sharing, open **Share via Link** and provide the generated link or QR code to the recipient.
+
+### Troubleshooting
+
+If nearby devices are not appearing:
+
+- Verify that both devices use the same local network.
+- Confirm that both applications use the same port.
+- The default LocalBridge port is `53317`.
 - Allow LocalBridge through Windows Firewall on trusted private networks.
-- Check whether the router has Wi-Fi client isolation enabled.
-Platform support
-Platform	Status
-Windows	Beta · x64 release
-Android	Beta · ARM64, ARMv7, x86-64 and universal APKs
-Linux	Experimental smoke testing only · no release
+- Check whether your router uses Wi-Fi client isolation.
 
+## Platform Support
 
-The interface supports English, Turkish, Russian, German, Spanish and French. Some diagnostics and browser download text remain in English.
-Security & Privacy
-LocalBridge is currently designed for trusted local networks. Its connection approval and transfer validation mechanisms should not be confused with end-to-end encryption or cryptographic device authentication.
-Mechanism	Current behavior
-Connection consent	Incoming connections require approval. Chat also requires an approved connection.
-Trusted peers	Automatic acceptance requires an approved connection. Legacy name-only trust entries must be marked again.
-Transport	LAN traffic uses plain HTTP. Connection tokens do not establish cryptographic device identity.
-Transfer validation	Incoming files are checked against their expected byte length and an optional FNV-1a checksum.
-Browser sessions	PINs are submitted in the request body. Approval is per browser session, and active transfers count toward download slots.
-Link controls	Optional PINs, attempt limits, extension filters and auto-expiry timers.
+| Platform | Status |
+| :--- | :--- |
+| Windows | Beta |
+| Android | Beta |
+| Linux | Experimental smoke testing |
 
+Linux desktop compatibility has not been verified. No official Linux download is currently available.
 
-Link sharing is restricted to local network interfaces, including private IPv4 ranges (192.168.x.x, 10.x.x.x, 172.16-31.x.x) and Carrier-Grade NAT/VPN addresses (100.64-127.x.x).
-[!WARNING]
-Plain HTTP does not encrypt your files or messages in transit. FNV-1a is a non-cryptographic checksum, not protection against malicious tampering. Use trusted networks, avoid transferring sensitive information over untrusted connections and do not expose the local service to the public internet.
+## Localization
 
-Incoming file integrity
-Incoming uploads are streamed to temporary .lbpart files. LocalBridge verifies the expected byte length and optional checksum before renaming a temporary file to its final destination.
+LocalBridge currently supports six languages.
 
-Upload sessions are associated with the sender and prevent concurrent or repeated use of the same file index. Incomplete uploads leave existing files intact and attempt to remove their temporary files.
-Architecture
-LocalBridge is built with Flutter and Dart, with native Windows integration for desktop window behavior and drag-and-drop.
-lib/
-├── main.dart                       App shell, HTTP engine, radar, pages and settings
-├── localization/
-│   └── extra_strings.dart          Additional localization strings
-├── models/
-│   └── file_staging.dart           Staging controller and file model
-└── widgets/
-    └── file_staging_view.dart      Desktop dialog and mobile bottom sheet
+| Language | Availability |
+| :--- | :--- |
+| English | Supported |
+| Turkish | Supported |
+| Russian | Supported |
+| German | Supported |
+| Spanish | Supported |
+| French | Supported |
 
-windows/runner/
-└── flutter_window.cpp              Win32 frame, DPI scaling and WM_DROPFILES
+Some diagnostic messages and browser download text remain in English.
 
-android/
-├── settings.gradle.kts             AGP 9.1.1 / Kotlin 2.4.10 configuration
-└── app/build.gradle.kts            Release and ABI-split configuration
+## Architecture
 
-test/
-├── widget_test.dart                Layout, radar, localization and navigation
-├── desk_connection_test.dart       Connection consent, chat and file transfers
-└── overhaul_quality_test.dart      Staging, upload integrity, anti-spoofing and QR
-Build from source
-Requirements
-- Flutter SDK 3.50+ / Dart 3.13+
-- A Flutter development environment configured for the target platform
-Clone and validate
+LocalBridge uses Flutter and Dart alongside native Windows and Android platform integrations.
+
+```text
+LocalBridge/
+│
+├── assets/
+│   └── brand/
+│       └── logo.png
+│
+├── lib/
+│   ├── main.dart
+│   │
+│   ├── localization/
+│   │   └── extra_strings.dart
+│   │
+│   ├── models/
+│   │   └── file_staging.dart
+│   │
+│   └── widgets/
+│       └── file_staging_view.dart
+│
+├── windows/
+│   └── runner/
+│       └── flutter_window.cpp
+│
+├── android/
+│   ├── settings.gradle.kts
+│   └── app/
+│       └── build.gradle.kts
+│
+└── test/
+    ├── widget_test.dart
+    ├── desk_connection_test.dart
+    └── overhaul_quality_test.dart
+```
+
+### Technology Stack
+
+| Technology | Purpose |
+| :--- | :--- |
+| Flutter | Cross-platform application framework. |
+| Dart | Application logic and transfer engine. |
+| C++ / Win32 | Native Windows integration. |
+| Gradle | Android build configuration. |
+| GitHub Actions | Automated build and test workflows. |
+| qr_flutter | Offline QR code generation. |
+
+## Security & Privacy
+
+LocalBridge is designed for trusted local networks.
+
+| Mechanism | Implementation |
+| :--- | :--- |
+| Connection Approval | Explicit approval for incoming connections. |
+| Trusted Devices | Automatic acceptance requires an approved connection. |
+| Transfer Validation | Expected byte length and optional checksum verification. |
+| Browser Sessions | Session-based approval and download controls. |
+| Link Protection | Optional PIN protection and attempt limits. |
+| Link Expiration | Configurable automatic expiration. |
+| Transport | Plain HTTP over the local network. |
+
+> [!WARNING]
+> LocalBridge currently uses plain HTTP for LAN communication. Files and messages are not end-to-end encrypted. Connection tokens do not provide cryptographic device identity. Use trusted networks and do not expose LocalBridge directly to the public internet.
+
+### Incoming File Integrity
+
+Incoming uploads are initially written to temporary `.lbpart` files.
+
+Before completing a transfer, LocalBridge:
+
+1. Verifies the expected file size.
+2. Validates the optional FNV-1a checksum.
+3. Renames the temporary file to its final destination.
+
+Upload sessions are associated with the sender and prevent concurrent or repeated use of the same file index.
+
+Incomplete transfers leave existing files intact and attempt to remove their temporary files.
+
+FNV-1a is a non-cryptographic checksum and does not provide protection against malicious tampering.
+
+## Build from Source
+
+### Requirements
+
+- Flutter SDK 3.50+
+- Dart SDK 3.13+
+- A configured Flutter development environment.
+- Platform-specific Windows or Android build tools.
+
+### Clone Repository
+
+```bash
 git clone https://github.com/unqale/LocalBridge.git
 cd LocalBridge
+```
+
+### Install Dependencies
+
+```bash
 flutter pub get
+```
+
+### Analyze and Test
+
+```bash
 flutter analyze
 flutter test
-Windows release
+```
+
+### Build for Windows
+
+```bash
 flutter build windows --release
-Android release
+```
+
+### Build for Android
+
+```bash
 flutter build apk --release --split-per-abi
-Local test APKs use a debug signing certificate by default. To configure a release certificate, supply these environment variables:
-Environment variable	Purpose
-LOCALBRIDGE_KEYSTORE	Keystore path
-LOCALBRIDGE_STORE_PASSWORD	Keystore password
-LOCALBRIDGE_KEY_ALIAS	Signing key alias
-LOCALBRIDGE_KEY_PASSWORD	Signing key password
+```
 
+### Android Signing
 
-Use the same signing certificate as the installed app when building an in-place update. Never commit signing credentials or private keys to the repository.
-Experimental Linux testing
-The repository includes a manual GitHub Actions workflow named Experimental Linux smoke test. It runs Flutter analysis and tests on Ubuntu, generates a Linux desktop runner in the job workspace, builds the application and attempts a short launch under Xvfb. A launch log is published for inspection.
+To configure a release signing certificate, provide the following environment variables.
 
-This workflow does not establish Linux desktop compatibility. Real desktop behavior and discovery between physical devices still require testing.
-Contributing
-Bug reports, feedback and pull requests are welcome through the repository's Issues and Pull Requests pages.
+| Variable | Description |
+| :--- | :--- |
+| `LOCALBRIDGE_KEYSTORE` | Keystore path |
+| `LOCALBRIDGE_STORE_PASSWORD` | Keystore password |
+| `LOCALBRIDGE_KEY_ALIAS` | Signing key alias |
+| `LOCALBRIDGE_KEY_PASSWORD` | Signing key password |
 
-When reporting a problem, include the LocalBridge version, operating system, expected behavior, actual behavior and steps to reproduce it. Remove personal information, network identifiers and credentials from shared logs.
+Never commit signing credentials or private keys to the repository.
 
-Before submitting changes, run flutter analyze and flutter test.
-Credits
-Developer	Role
-unqale	Creator
-eratis-hq	Contributor
+## Experimental Linux Testing
 
+The repository includes a manual GitHub Actions workflow named **Experimental Linux smoke test**.
 
-License
-LocalBridge is distributed under the MIT License. See LICENSE for the full license text.
+The workflow:
+
+- Runs Flutter static analysis.
+- Executes automated tests.
+- Generates a Linux desktop runner.
+- Builds the application on Ubuntu.
+- Attempts a short application launch using Xvfb.
+- Publishes diagnostic launch logs.
+
+This workflow does not establish full Linux compatibility. Additional testing on physical devices is required.
+
+## Contributing
+
+Contributions, bug reports and suggestions are welcome.
+
+Before submitting changes, run:
+
+```bash
+flutter analyze
+flutter test
+```
+
+When reporting an issue, include:
+
+- LocalBridge version.
+- Operating system.
+- Expected behavior.
+- Actual behavior.
+- Steps to reproduce.
+
+Remove personal information and credentials from diagnostic logs before sharing.
+
+[Report an Issue](https://github.com/unqale/LocalBridge/issues) · [Submit a Pull Request](https://github.com/unqale/LocalBridge/pulls)
+
+## Development Team
+
+<table>
+  <tr>
+    <td align="center" width="180">
+      <a href="https://github.com/unqale">
+        <img src="https://github.com/unqale.png" width="80" alt="unqale" />
+        <br />
+        <strong>unqale</strong>
+      </a>
+      <br />
+      <sub>Creator</sub>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/eratis-hq">
+        <img src="https://github.com/eratis-hq.png" width="80" alt="eratis-hq" />
+        <br />
+        <strong>eratis-hq</strong>
+      </a>
+      <br />
+      <sub>Contributor</sub>
+    </td>
+  </tr>
+</table>
+
+## License
+
+LocalBridge is open-source software distributed under the **MIT License**.
+
+See [LICENSE](LICENSE) for the complete license terms.
+
+---
+
 <div align="center">
-  <strong>LocalBridge</strong><br />
-  <sub>Built for direct connections.</sub><br /><br />
-  <a href="https://github.com/unqale/LocalBridge/releases">Releases</a>
-  · <a href="https://github.com/unqale/LocalBridge/issues">Issues</a>
-  · <a href="https://github.com/unqale/LocalBridge">Source code</a>
+
+<img src="assets/brand/logo.png" width="40" alt="LocalBridge" />
+
+**LocalBridge**
+
+*Built for direct connections.*
+
+[Releases](https://github.com/unqale/LocalBridge/releases) · [Issues](https://github.com/unqale/LocalBridge/issues) · [Source Code](https://github.com/unqale/LocalBridge)
+
 </div>
