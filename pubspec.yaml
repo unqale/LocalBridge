@@ -1,5 +1,5 @@
 name: localbridge
-description: "LocalBridge - yerel ağda ve onaylı oturumlarda güvenli dosya paylaşımı."
+description: "LocalBridge"
 publish_to: 'none'
 
 version: 3.0.6-beta+7
