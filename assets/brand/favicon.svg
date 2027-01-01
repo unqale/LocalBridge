@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="lb-fav-bg" x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171E2E"/>
+      <stop offset="100%" stop-color="#0B0D14"/>
+    </linearGradient>
+    <linearGradient id="lb-fav-steel" x1="32" y1="14" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2F6FB"/>
+      <stop offset="55%" stop-color="#C3D2E3"/>
+      <stop offset="100%" stop-color="#6E8BAF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#lb-fav-bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" stroke="#6E8BAF" stroke-opacity="0.38" stroke-width="1.5"/>
+  <g transform="translate(6, 13) scale(0.4333)">
+    <path d="M16 53 Q60 -2 104 53" stroke="url(#lb-fav-steel)" stroke-width="9.5" stroke-linecap="round" fill="none"/>
+    <line x1="35" y1="35" x2="35" y2="53" stroke="url(#lb-fav-steel)" stroke-width="5.2" stroke-linecap="round"/>
+    <line x1="60" y1="23" x2="60" y2="53" stroke="url(#lb-fav-steel)" stroke-width="5.2" stroke-linecap="round"/>
+    <line x1="85" y1="35" x2="85" y2="53" stroke="url(#lb-fav-steel)" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M8 55 Q60 49 112 55" stroke="url(#lb-fav-steel)" stroke-width="9.5" stroke-linecap="round" fill="none"/>
+    <path d="M26 57 L42 57 L35 64 L31 75 L21 75 Z" fill="url(#lb-fav-steel)"/>
+    <path d="M94 57 L78 57 L85 64 L89 75 L99 75 Z" fill="url(#lb-fav-steel)"/>
+  </g>
+</svg>

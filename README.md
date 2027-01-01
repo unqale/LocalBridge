@@ -6,10 +6,10 @@
 
 **Share files. Connect devices. Stay local.**
 
-Direct file sharing and device-to-device messaging for Windows and Android.
+Direct file sharing and device-to-device messaging for Windows, Linux and Android.
 
-[![Version](https://img.shields.io/badge/Version-3.0.6%20Beta-2563EB?style=flat-square)](https://github.com/unqale/LocalBridge/releases)
-[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Android-475569?style=flat-square)](#download)
+[![Version](https://img.shields.io/badge/Version-3.1.0%20Pre--release-2563EB?style=flat-square)](https://github.com/unqale/LocalBridge/releases)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20Android-475569?style=flat-square)](#download)
 [![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](LICENSE)
 
@@ -25,17 +25,26 @@ Direct file sharing and device-to-device messaging for Windows and Android.
 
 Transfer files, discover nearby devices, exchange messages and share downloads through a browser — without requiring an account, cloud storage or an internet connection for local operations.
 
-Built with Flutter and native platform integrations, LocalBridge aims to deliver a consistent experience across Windows and Android.
+Built with Flutter and native platform integrations, LocalBridge aims to deliver a consistent experience across Windows, Linux and Android.
 
 > [!IMPORTANT]
-> **LocalBridge 3.0.6 Beta** is a preview release focused on local-network connectivity. Internet connections remain experimental. Hosted relay services, public Desk Code lookup and remote desktop control are not currently included.
+> **LocalBridge 3.1.0 Pre-release** is a preview release focused on local-network connectivity. Internet connections remain experimental. Hosted relay services, public Desk Code lookup and remote desktop control are not currently included.
+
+## New in v3.1.0
+
+- **Linux desktop preview** brings GTK integration, a desktop launcher and native packages for five distributions.
+- **Cross-platform transfers** use a shared protocol on Linux, Windows and Android. Open Home, select Rescan, choose Send Files and approve the request on the receiving device.
+- **Security Center** includes Protect Mode, trusted-device restrictions and security events. Protect Mode requires TLS for incoming app transfers, asks before receiving and filters risky filenames including Linux launchers and installers.
+- **Optional antivirus scanning** uses ClamAV on Linux and Microsoft Defender on Windows. A failed scan prevents delivery when scanning is enabled.
+- **Transfer Center** shows active jobs and supports retries and resumable uploads between compatible versions.
+- **Appearance** includes 24 themes, animated backgrounds, theme customization and Lite Mode. Home combines nearby devices, recent transfers and quick settings.
 
 ## Features
 
 | Capability | Description |
 | :--- | :--- |
 | Device Discovery | Discover nearby devices with live network scanning. |
-| Direct File Sharing | Transfer files directly between Windows and Android. |
+| Direct File Sharing | Transfer files directly between Windows, Linux and Android. |
 | File Staging | Review and manage files before sending. |
 | Bridge Chat | Exchange messages with approved peers. |
 | Share via Link | Share files through browser-accessible links. |
@@ -53,7 +62,7 @@ Discover compatible devices connected to the same local network.
 - Priority probing of known devices.
 - Compact network controls.
 - Device-specific actions.
-- Windows and Android interoperability.
+- Windows, Linux and Android interoperability.
 
 ### File Transfer
 
@@ -121,17 +130,32 @@ Search by filename or device name and open the saved file location directly.
 
 ## Download
 
-Download LocalBridge from the official [GitHub Releases](https://github.com/unqale/LocalBridge/releases) page.
+Open [LocalBridge v3.1.0 Pre-release](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0) and expand **Assets**. Use the checksum file to verify your download. These are preview builds.
 
-### Version 3.0.6 Beta
+| Platform | Package |
+| --- | --- |
+| Windows x64 | ZIP |
+| Ubuntu 22.04+ and Debian 12+ | `localbridge_3.1.0-1_amd64.deb` |
+| Fedora x86_64 | `localbridge-3.1.0-1.x86_64.rpm` |
+| Arch Linux and CachyOS x86_64 | `localbridge-3.1.0-1-x86_64.pkg.tar.zst` |
+| Android | See the [Android build instructions](#build-for-android) for split APKs. |
 
-| Platform | Architecture | Package |
-| :--- | :--- | :--- |
-| Windows | x64 | `LocalBridge-v3.0.6-beta-windows.zip` |
-| Android | ARM64 | `LocalBridge-v3.0.6-beta-android-arm64-v8a.apk` |
-| Android | ARMv7 | `LocalBridge-v3.0.6-beta-android-armeabi-v7a.apk` |
-| Android | x86-64 | `LocalBridge-v3.0.6-beta-android-x86_64.apk` |
-| Android | Universal | `LocalBridge-v3.0.6-beta-android-universal.apk` |
+### Linux installation
+
+Choose **one** command in the directory where you downloaded the package.
+
+```sh
+# Ubuntu or Debian
+sudo apt install ./localbridge_3.1.0-1_amd64.deb
+
+# Fedora
+sudo dnf install ./localbridge-3.1.0-1.x86_64.rpm
+
+# Arch Linux or CachyOS
+sudo pacman -U ./localbridge-3.1.0-1-x86_64.pkg.tar.zst
+```
+
+Open LocalBridge from the application menu or run `localbridge` as your desktop user. The unsigned preview packages require GTK 3, glibc 2.34+ and an OpenGL ES driver. See the [Turkish Linux guide](LINUX.md).
 
 ### Windows Installation
 
@@ -142,11 +166,11 @@ Download LocalBridge from the official [GitHub Releases](https://github.com/unqa
 
 Keep the accompanying DLL files and `data` directory alongside the executable.
 
-### Android Installation
+### Android builds
 
-Download the APK matching your device architecture.
+This preview includes Android source only. If you build the APKs locally, choose the one matching your device architecture.
 
-For compatible modern Android devices, select ARM64. If you are unsure, use the universal APK.
+For compatible modern Android devices, select ARM64. Check the device ABI before installing.
 
 > [!NOTE]
 > Beta APKs use a debug signing certificate. Android requires matching signing certificates for in-place application updates.
@@ -155,7 +179,7 @@ For compatible modern Android devices, select ARM64. If you are unsure, use the 
 
 1. Launch LocalBridge on both devices.
 2. Connect both devices to the same local network.
-3. Open the **Devices** section.
+3. Open **Home** and select **Rescan**.
 4. Select the destination device.
 5. Choose **Send** or **Bridge Chat**.
 6. Review and approve the incoming request on the receiving device.
@@ -178,9 +202,9 @@ If nearby devices are not appearing:
 | :--- | :--- |
 | Windows | Beta |
 | Android | Beta |
-| Linux | Experimental smoke testing |
+| Linux | x86_64 pre-release |
 
-Linux desktop compatibility has not been verified. No official Linux download is currently available.
+Windows-to-Debian TLS transfer was tested in a Debian 12 virtual machine. The other distributions and physical Android transfers still need verification for this release.
 
 ## Localization
 
@@ -199,7 +223,7 @@ Some diagnostic messages and browser download text remain in English.
 
 ## Architecture
 
-LocalBridge uses Flutter and Dart alongside native Windows and Android platform integrations.
+LocalBridge uses Flutter and Dart alongside native Windows, Linux and Android platform integrations.
 
 ```text
 LocalBridge/
@@ -220,6 +244,8 @@ LocalBridge/
 │   └── widgets/
 │       └── file_staging_view.dart
 │
+├── linux/
+│   └── runner/
 ├── windows/
 │   └── runner/
 │       └── flutter_window.cpp
@@ -258,10 +284,16 @@ LocalBridge is designed for trusted local networks.
 | Browser Sessions | Session-based approval and download controls. |
 | Link Protection | Optional PIN protection and attempt limits. |
 | Link Expiration | Configurable automatic expiration. |
-| Transport | Plain HTTP over the local network. |
+| Transport | TLS for compatible app peers. Browser sharing has separate access controls. |
 
 > [!WARNING]
-> LocalBridge currently uses plain HTTP for LAN communication. Files and messages are not end-to-end encrypted. Connection tokens do not provide cryptographic device identity. Use trusted networks and do not expose LocalBridge directly to the public internet.
+> Enable Protect Mode on both devices. Browser links may use HTTP. Keep links and PINs private and do not expose the local server to the public internet.
+
+### Antivirus and Linux file permissions
+
+Install ClamAV and update its signatures before enabling **Settings → Security & Privacy → ClamAV**. LocalBridge calls `/usr/bin/clamscan` on the incoming temporary file. A detection, timeout or scanner error rejects the transfer. Scanning is off by default and does not cover downloads through browser links. Filename filtering alone cannot detect malicious content.
+
+The Linux runner uses a private file creation mask for new files. Incoming transfers check partial files for symbolic links. System authentication for Auto Lock is currently unavailable on Linux.
 
 ### Incoming File Integrity
 
@@ -270,8 +302,9 @@ Incoming uploads are initially written to temporary `.lbpart` files.
 Before completing a transfer, LocalBridge:
 
 1. Verifies the expected file size.
-2. Validates the optional FNV-1a checksum.
-3. Renames the temporary file to its final destination.
+2. Validates supplied SHA-256 or FNV-1a checksums.
+3. Runs the configured antivirus scan when enabled.
+4. Renames the temporary file to its final destination.
 
 Upload sessions are associated with the sender and prevent concurrent or repeated use of the same file index.
 
@@ -283,10 +316,10 @@ FNV-1a is a non-cryptographic checksum and does not provide protection against m
 
 ### Requirements
 
-- Flutter SDK 3.50+
-- Dart SDK 3.13+
+- Flutter SDK 3.47.9 or a compatible stable release
+- Dart SDK 3.13.7+
 - A configured Flutter development environment.
-- Platform-specific Windows or Android build tools.
+- Platform-specific Windows, Linux or Android build tools.
 
 ### Clone Repository
 
@@ -333,20 +366,16 @@ To configure a release signing certificate, provide the following environment va
 
 Never commit signing credentials or private keys to the repository.
 
-## Experimental Linux Testing
+### Build for Linux
 
-The repository includes a manual GitHub Actions workflow named **Experimental Linux smoke test**.
+Install the Flutter Linux desktop toolchain and GTK 3 development headers. Packaging also requires Python 3 and nFPM 2.
 
-The workflow:
+```sh
+flutter build linux --release
+python3 tool/package_linux.py
+```
 
-- Runs Flutter static analysis.
-- Executes automated tests.
-- Generates a Linux desktop runner.
-- Builds the application on Ubuntu.
-- Attempts a short application launch using Xvfb.
-- Publishes diagnostic launch logs.
-
-This workflow does not establish full Linux compatibility. Additional testing on physical devices is required.
+Packages and SHA-256 checksums are written to `releases/linux-x64/`.
 
 ## Contributing
 

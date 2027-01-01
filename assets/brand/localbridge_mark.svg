@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84" fill="none">
+  <defs>
+    <linearGradient id="lb-steel" x1="60" y1="8" x2="60" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2F6FB"/>
+      <stop offset="52%" stop-color="#C3D2E3"/>
+      <stop offset="100%" stop-color="#6E8BAF"/>
+    </linearGradient>
+  </defs>
+  <!-- Parabolic bridge arch -->
+  <path d="M16 53 Q60 -2 104 53" stroke="url(#lb-steel)" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <!-- Five architectural vertical truss ribs -->
+  <line x1="34" y1="35" x2="34" y2="53" stroke="url(#lb-steel)" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="47" y1="26" x2="47" y2="53" stroke="url(#lb-steel)" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="60" y1="23" x2="60" y2="53" stroke="url(#lb-steel)" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="73" y1="26" x2="73" y2="53" stroke="url(#lb-steel)" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="86" y1="35" x2="86" y2="53" stroke="url(#lb-steel)" stroke-width="4.4" stroke-linecap="round"/>
+  <!-- Gently cambered horizontal deck -->
+  <path d="M8 55 Q60 49 112 55" stroke="url(#lb-steel)" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+  <!-- Two outward-angled cantilevered support piers -->
+  <path d="M27 57 L41 57 L35 63 L31 74 L22 74 Z" fill="url(#lb-steel)"/>
+  <path d="M93 57 L79 57 L85 63 L89 74 L98 74 Z" fill="url(#lb-steel)"/>
+</svg>

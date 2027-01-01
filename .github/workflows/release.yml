@@ -7,6 +7,8 @@ on:
       - 'v*'
       # This beta uses the packages uploaded manually in GitHub Releases.
       - '!v3.0.6-beta'
+      # v3.1.0 is published manually as a prerelease with verified packages.
+      - '!v3.1.0'
 
 permissions:
   contents: write

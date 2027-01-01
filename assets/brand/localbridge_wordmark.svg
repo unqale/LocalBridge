@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 84" fill="none">
+  <defs>
+    <linearGradient id="lb-wm-steel" x1="60" y1="8" x2="60" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2F6FB"/>
+      <stop offset="52%" stop-color="#C3D2E3"/>
+      <stop offset="100%" stop-color="#6E8BAF"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="80" height="80" rx="20" fill="#0B0D14" stroke="#263144" stroke-width="1.5"/>
+  <g transform="translate(10, 14) scale(0.5333)">
+    <path d="M16 53 Q60 -2 104 53" stroke="url(#lb-wm-steel)" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+    <line x1="34" y1="35" x2="34" y2="53" stroke="url(#lb-wm-steel)" stroke-width="4.6" stroke-linecap="round"/>
+    <line x1="47" y1="26" x2="47" y2="53" stroke="url(#lb-wm-steel)" stroke-width="4.6" stroke-linecap="round"/>
+    <line x1="60" y1="23" x2="60" y2="53" stroke="url(#lb-wm-steel)" stroke-width="4.6" stroke-linecap="round"/>
+    <line x1="73" y1="26" x2="73" y2="53" stroke="url(#lb-wm-steel)" stroke-width="4.6" stroke-linecap="round"/>
+    <line x1="86" y1="35" x2="86" y2="53" stroke="url(#lb-wm-steel)" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M8 55 Q60 49 112 55" stroke="url(#lb-wm-steel)" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M27 57 L41 57 L35 63 L31 74 L22 74 Z" fill="url(#lb-wm-steel)"/>
+    <path d="M93 57 L79 57 L85 63 L89 74 L98 74 Z" fill="url(#lb-wm-steel)"/>
+  </g>
+  <text x="102" y="48" fill="#EEF3F9" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="700" letter-spacing="-0.8">LocalBridge</text>
+  <text x="103" y="69" fill="#A7B6C9" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="500" letter-spacing="1.4">DIRECT LOCAL TRANSFER</text>
+</svg>

@@ -1,17 +1,64 @@
 import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../ui/foundation/lb_tokens.dart';
 
-/// LocalBridge Editorial Atelier & Tactile Bento Design System.
+export '../ui/foundation/lb_tokens.dart';
+
+/// Core LocalBridge v3.1.0 Brand Palette Anchors (synchronized with Matte Workbench [LbTokens]).
+abstract final class BridgeBrandColors {
+  static const Color charcoal = Color(0xFF141416);
+  static const Color charcoalElevated = Color(0xFF242429);
+  static const Color charcoalSurface = Color(0xFF1B1B1F);
+  static const Color steelBlue = kLbDefaultAccent; // #3370E0
+  static const Color steelBlueBright = Color(0xFF5A91F2);
+  static const Color steelBlueDeep = Color(0xFF2154B8);
+  static const Color slate = Color(0xFFA3A3AE);
+  static const Color slateLight = Color(0xFFEAEAE5);
+  static const Color slateCanvas = Color(0xFFF3F3F0);
+
+  static const Color statusSuccessDark = Color(0xFF34C78A);
+  static const Color statusSuccessLight = Color(0xFF158055);
+  static const Color statusWarningDark = Color(0xFFE8A838);
+  static const Color statusWarningLight = Color(0xFFA16207);
+  static const Color statusDangerDark = Color(0xFFF06A72);
+  static const Color statusDangerLight = Color(0xFFC82838);
+}
+
+/// Centralized spacing scale for LocalBridge v3.1.0 surfaces.
+abstract final class BridgeSpacing {
+  static const double xxs = LbSpace.s4;
+  static const double xs = LbSpace.s8;
+  static const double sm = LbSpace.s12;
+  static const double md = LbSpace.s16;
+  static const double lg = LbSpace.s20;
+  static const double xl = LbSpace.s24;
+  static const double xxl = LbSpace.s32;
+}
+
+/// Centralized corner radius scale for LocalBridge v3.1.0 surfaces.
+abstract final class BridgeRadii {
+  static const double xs = LbRadius.chip;
+  static const double sm = LbRadius.sm;
+  static const double md = LbRadius.md;
+  static const double lg = LbRadius.lg;
+  static const double xl = LbRadius.xl;
+  static const double pill = 999.0;
+}
+
+/// Curated LocalBridge v3.1.0 accent palette (canonical Bridge Steel #8DA9D0 at index 0).
+const List<Color> kBridgeAccents = kLbAccents;
+const List<String> kBridgeAccentNames = kLbAccentNames;
+
+/// LocalBridge v3.1.0 Unified Design System Palette.
 ///
-/// Provides a cohesive visual grammar across Dark (Warm Obsidian Atelier),
-/// Light (Warm Alabaster Paper), and True AMOLED surfaces, paired with curated
-/// architectural accents, typography tokens, corner radii, shadow elevations,
-/// and a real-time 120Hz FrameTiming monitor.
+/// Harmonizes Charcoal Dark, Slate Light, and True AMOLED modes around
+/// Charcoal (#0B0D14), Steel Blue (#6E8BAF), and Slate (#A7B6C9).
 @immutable
 class EditorialPalette {
   final Brightness brightness;
   final bool isAmoled;
+  final bool liteMode;
   final Color accent;
   final Color secondaryAccent;
   final Color warmHighlight;
@@ -28,25 +75,30 @@ class EditorialPalette {
   /// Elevated or layered nested card surface
   final Color cardElevated;
 
-  /// Subtle tinted decorative surface
+  /// Subtle steel-tinted interactive or highlight surface
   final Color cardTinted;
 
-  /// Crisp editorial border color
+  /// Crisp hairline border color
   final Color border;
 
-  /// Highlighted border color
+  /// Emphasized metallic border color
   final Color borderStrong;
 
-  /// Primary text color
+  /// Primary foreground ink
   final Color ink;
 
-  /// Secondary text color
+  /// Secondary foreground ink
   final Color inkSecondary;
 
-  /// Muted caption/label text color
+  /// Muted caption/label ink
   final Color inkMuted;
 
-  /// Status colors
+  /// Interactive state overlay colors
+  final Color hoverSurface;
+  final Color pressedSurface;
+  final Color focusRing;
+
+  /// Functional status colors (used exclusively for real state feedback)
   final Color success;
   final Color warning;
   final Color danger;
@@ -54,6 +106,7 @@ class EditorialPalette {
   const EditorialPalette({
     required this.brightness,
     required this.isAmoled,
+    this.liteMode = false,
     required this.accent,
     required this.secondaryAccent,
     required this.warmHighlight,
@@ -67,150 +120,151 @@ class EditorialPalette {
     required this.ink,
     required this.inkSecondary,
     required this.inkMuted,
-    this.success = const Color(0xFF1F9D6E),
-    this.warning = const Color(0xFFD9822B),
-    this.danger = const Color(0xFFD64545),
+    required this.hoverSurface,
+    required this.pressedSurface,
+    required this.focusRing,
+    this.success = BridgeBrandColors.statusSuccessDark,
+    this.warning = BridgeBrandColors.statusWarningDark,
+    this.danger = BridgeBrandColors.statusDangerDark,
   });
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// Generates a complementary secondary studio accent from the primary accent.
+  /// High-contrast foreground ink calculated from accent luminance so primary
+  /// actions stay readable across both Steel Blue and bright Custom Accents.
+  Color get onAccent => accent.computeLuminance() > 0.52
+      ? const Color(0xFF0B0D14)
+      : const Color(0xFFF6F9FC);
+
+  /// Subtle architectural surface gradient without saturated glow wash.
+  LinearGradient get surfaceGradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: isDark
+            ? [
+                Color.alphaBlend(
+                  accent.withValues(alpha: isAmoled ? 0.032 : 0.048),
+                  cardElevated,
+                ),
+                card,
+              ]
+            : [
+                cardElevated,
+                card,
+              ],
+      );
+
+  /// Subtle machined hairline catchlight for elevated panel rims.
+  Color get metallicRim => isDark
+      ? Color.lerp(Colors.white, accent, 0.25)!
+          .withValues(alpha: isAmoled ? 0.14 : 0.20)
+      : Colors.white.withValues(alpha: 0.85);
+
+  /// Calm, machined tonal gradient for primary actions — never drifts to violet
+  /// or electric blue on the default Steel Blue brand accent.
+  LinearGradient get primaryActionGradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color.lerp(accent, Colors.white, isDark ? 0.08 : 0.06)!,
+          accent,
+          Color.lerp(accent, Colors.black, isDark ? 0.14 : 0.10)!,
+        ],
+        stops: const [0.0, 0.55, 1.0],
+      );
+
+  /// Returns true when the accent is in the calm architectural Steel/Slate range.
+  static bool _isArchitecturalSteel(HSLColor hsl) =>
+      hsl.saturation <= 0.42 || (hsl.hue >= 195.0 && hsl.hue <= 228.0 && hsl.saturation <= 0.48);
+
+  /// Derives a calm companion tone from the active accent.
+  ///
+  /// For the signature Steel Blue (#6E8BAF) and neutral slate tones, stays strictly
+  /// inside the Steel Blue -> Slate family (zero purple/violet hue drift).
+  /// For vivid user-selected custom accents, derives a restrained +12 deg analogous tone.
   static Color deriveSecondaryAccent(Color primary) {
     final hsl = HSLColor.fromColor(primary);
-    final shiftedHue = (hsl.hue + 38.0) % 360.0;
+    if (_isArchitecturalSteel(hsl)) {
+      return hsl
+          .withHue((hsl.hue - 3.0 + 360.0) % 360.0)
+          .withSaturation((hsl.saturation * 0.82).clamp(0.18, 0.36))
+          .withLightness((hsl.lightness + 0.12).clamp(0.56, 0.74))
+          .toColor();
+    }
+    final shiftedHue = (hsl.hue + 12.0) % 360.0;
     return hsl
         .withHue(shiftedHue)
-        .withSaturation((hsl.saturation * 0.88).clamp(0.35, 0.90))
-        .withLightness(hsl.lightness.clamp(0.48, 0.68))
+        .withSaturation((hsl.saturation * 0.84).clamp(0.28, 0.76))
+        .withLightness((hsl.lightness + 0.04).clamp(0.46, 0.68))
         .toColor();
   }
 
-  /// Generates a warm editorial highlight (terracotta / amber / sage harmony).
+  /// Derives a quiet supporting highlight for subtle edge framing.
   static Color deriveWarmHighlight(Color primary) {
     final hsl = HSLColor.fromColor(primary);
-    final shiftedHue = (hsl.hue + 325.0) % 360.0;
+    if (_isArchitecturalSteel(hsl)) {
+      return BridgeBrandColors.slate;
+    }
+    final shiftedHue = (hsl.hue + 346.0) % 360.0;
     return hsl
         .withHue(shiftedHue)
-        .withSaturation((hsl.saturation * 0.82).clamp(0.40, 0.85))
-        .withLightness(0.62)
+        .withSaturation((hsl.saturation * 0.76).clamp(0.24, 0.72))
+        .withLightness((hsl.lightness + 0.07).clamp(0.52, 0.72))
         .toColor();
   }
 
   factory EditorialPalette.fromSettings({
+    LbTokens? overrideTokens,
     required Brightness brightness,
     required Color accent,
     bool amoled = false,
+    bool liteMode = false,
   }) {
-    final secondary = deriveSecondaryAccent(accent);
-    final warm = deriveWarmHighlight(accent);
+    final t = overrideTokens ?? LbTokens.from(
+      brightness: brightness,
+      seedAccent: accent,
+      isAmoled: amoled,
+      liteMode: liteMode,
+    );
+    final secondary = deriveSecondaryAccent(t.accent);
+    final highlight = deriveWarmHighlight(t.accent);
 
-    if (brightness == Brightness.light) {
-      return EditorialPalette(
-        brightness: Brightness.light,
-        isAmoled: false,
-        accent: accent,
-        secondaryAccent: secondary,
-        warmHighlight: warm,
-        canvas: const Color(0xFFF5F2EB),
-        surfaceRecessed: const Color(0xFFECE7DF),
-        card: const Color(0xFFFFFDF9),
-        cardElevated: const Color(0xFFFFFFFF),
-        cardTinted: Color.alphaBlend(
-          accent.withValues(alpha: 0.06),
-          const Color(0xFFFBF8F3),
-        ),
-        border: const Color(0xFFE0D9CE),
-        borderStrong: const Color(0xFFCBBFB0),
-        ink: const Color(0xFF191816),
-        inkSecondary: const Color(0xFF57534C),
-        inkMuted: const Color(0xFF8A8379),
-        success: const Color(0xFF19875B),
-        warning: const Color(0xFFC86D18),
-        danger: const Color(0xFFC93838),
-      );
-    }
-
-    if (amoled) {
-      return EditorialPalette(
-        brightness: Brightness.dark,
-        isAmoled: true,
-        accent: accent,
-        secondaryAccent: secondary,
-        warmHighlight: warm,
-        canvas: const Color(0xFF000000),
-        surfaceRecessed: const Color(0xFF09090B),
-        card: const Color(0xFF111115),
-        cardElevated: const Color(0xFF19191F),
-        cardTinted: Color.alphaBlend(
-          accent.withValues(alpha: 0.09),
-          const Color(0xFF111115),
-        ),
-        border: const Color(0xFF24242C),
-        borderStrong: const Color(0xFF353542),
-        ink: const Color(0xFFF6F4F0),
-        inkSecondary: const Color(0xFFB5B0A8),
-        inkMuted: const Color(0xFF78746E),
-        success: const Color(0xFF28B882),
-        warning: const Color(0xFFECA13B),
-        danger: const Color(0xFFEB5757),
-      );
-    }
-
-    // Default Atelier Dark (Midnight Indigo-Slate matching the official LocalBridge logo)
     return EditorialPalette(
-      brightness: Brightness.dark,
-      isAmoled: false,
-      accent: accent,
+      brightness: brightness,
+      isAmoled: t.isAmoled,
+      liteMode: liteMode,
+      accent: t.accent,
       secondaryAccent: secondary,
-      warmHighlight: warm,
-      canvas: const Color(0xFF070814),
-      surfaceRecessed: const Color(0xFF0C0E1B),
-      card: const Color(0xFF121524),
-      cardElevated: const Color(0xFF181C2E),
-      cardTinted: Color.alphaBlend(
-        accent.withValues(alpha: 0.10),
-        const Color(0xFF141828),
-      ),
-      border: const Color(0xFF22273B),
-      borderStrong: const Color(0xFF313852),
-      ink: const Color(0xFFF4F6FA),
-      inkSecondary: const Color(0xFFA6B0C3),
-      inkMuted: const Color(0xFF6E788E),
-      success: const Color(0xFF28B882),
-      warning: const Color(0xFFECA13B),
-      danger: const Color(0xFFEB5757),
+      warmHighlight: highlight,
+      canvas: t.canvas,
+      surfaceRecessed: t.raised,
+      card: t.plate,
+      cardElevated: t.overlay,
+      cardTinted: t.accentSoft,
+      border: t.hairline,
+      borderStrong: t.hairlineStrong,
+      ink: t.ink,
+      inkSecondary: t.inkMuted,
+      inkMuted: t.inkFaint,
+      hoverSurface: t.accent.withValues(alpha: 0.06),
+      pressedSurface: t.accent.withValues(alpha: 0.14),
+      focusRing: t.accent,
+      success: t.success,
+      warning: t.warn,
+      danger: t.danger,
     );
   }
 
-  List<BoxShadow> get cardShadow => isDark
-      ? [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isAmoled ? 0.45 : 0.26),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ]
-      : [
-          BoxShadow(
-            color: const Color(0xFF2A241D).withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: const Color(0xFF2A241D).withValues(alpha: 0.03),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ];
+  /// Shadows follow Span elevation rules: zero drop shadows in Dark/AMOLED, soft 2-layer in Light.
+  List<BoxShadow> get cardShadow => LbTokens.from(
+        brightness: brightness,
+        seedAccent: accent,
+        isAmoled: isAmoled,
+        liteMode: liteMode,
+      ).plateShadow;
 
-  List<BoxShadow> accentGlow([double opacity = 0.20]) => [
-        BoxShadow(
-          color: accent.withValues(alpha: isDark ? opacity : opacity * 0.75),
-          blurRadius: 24,
-          spreadRadius: -4,
-          offset: const Offset(0, 8),
-        ),
-      ];
+  /// Single Light Rule: ambient box glows are disabled.
+  List<BoxShadow> accentGlow([double opacity = 0.0]) => const [];
 
   @override
   bool operator ==(Object other) =>
@@ -218,6 +272,7 @@ class EditorialPalette {
       other is EditorialPalette &&
           other.brightness == brightness &&
           other.isAmoled == isAmoled &&
+          other.liteMode == liteMode &&
           other.accent == accent &&
           other.canvas == canvas &&
           other.card == card &&
@@ -225,10 +280,13 @@ class EditorialPalette {
 
   @override
   int get hashCode =>
-      Object.hash(brightness, isAmoled, accent, canvas, card, ink);
+      Object.hash(brightness, isAmoled, liteMode, accent, canvas, card, ink);
 }
 
-/// Inherited theme carrier so any widget can read LocalBridge's EditorialPalette.
+/// Alias for new v3.1.0 modules.
+typedef BridgePalette = EditorialPalette;
+
+/// Inherited theme carrier so any widget can read LocalBridge's design tokens.
 class EditorialTheme extends InheritedWidget {
   final EditorialPalette palette;
 
@@ -255,10 +313,6 @@ class EditorialTheme extends InheritedWidget {
 }
 
 /// Real-time 120Hz FrameTiming Telemetry Collector.
-///
-/// Tracks UI build time and Raster thread time using Flutter's native
-/// `SchedulerBinding.instance.addTimingsCallback` with zero allocation overhead
-/// when idle.
 class FrameTimingSnapshot {
   final double avgUiMs;
   final double avgRasterMs;
@@ -298,7 +352,6 @@ class FrameTimingMonitor {
     try {
       SchedulerBinding.instance.addTimingsCallback(_onTimings);
     } catch (_) {
-      // Safe fallback in headless tests if binding is not initialized
       _attached = false;
     }
   }

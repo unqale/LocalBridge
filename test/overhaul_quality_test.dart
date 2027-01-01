@@ -219,7 +219,7 @@ void main() {
 
       expect(find.text('presentation.pptx'), findsOneWidget);
       expect(find.text('archive.zip'), findsOneWidget);
-      expect(find.text('Studio PC'), findsWidgets);
+      expect(find.textContaining('Studio PC'), findsWidgets);
 
       // Remove first file via remove button
       await tester.tap(find.byTooltip(settings.tr('stageRemoveFile')).first);
@@ -228,7 +228,7 @@ void main() {
       expect(find.text('presentation.pptx'), findsNothing);
 
       // Trigger send button
-      await tester.tap(find.byIcon(Icons.send_rounded));
+      await tester.tap(find.byKey(const ValueKey('stage-send-now-btn')));
       await tester.pump();
       expect(sendTriggered, isTrue);
     });
@@ -451,10 +451,10 @@ void main() {
       expect(find.text('invoice_2026.pdf'), findsNothing);
       expect(find.text('vacation_clip.mp4'), findsOneWidget);
 
-      // Clear search and tap folder icon on missing file
+      // Clear search and tap row on missing file
       await tester.enterText(find.byType(TextField), '');
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.folder_open_rounded).first);
+      await tester.tap(find.text('invoice_2026.pdf'));
       await tester.pumpAndSettle();
       expect(find.text(settings.tr('historyFileMissing')), findsOneWidget);
     });
@@ -480,13 +480,7 @@ void main() {
         MaterialApp(
           theme: ThemeData.dark(useMaterial3: true),
           home: Scaffold(
-            body: DevicesPage(
-              svc: svc,
-              onSend: (_) {},
-              onShare: () {},
-              onChat: (_) {},
-              onConnect: (_) {},
-            ),
+            body: QrSharePage(svc: svc),
           ),
         ),
       );
@@ -528,9 +522,9 @@ void main() {
       );
 
       expect(dark.isDark, isTrue);
-      expect(dark.canvas, const Color(0xFF070814));
+      expect(dark.canvas, const Color(0xFF141416));
       expect(light.isDark, isFalse);
-      expect(light.canvas, const Color(0xFFF5F2EB));
+      expect(light.canvas, const Color(0xFFF3F3F0));
       expect(amoled.isAmoled, isTrue);
       expect(amoled.canvas, const Color(0xFF000000));
       expect(dark.secondaryAccent, isNot(equals(seed)));

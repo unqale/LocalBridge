@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LocalBridge · Internet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172539,transparent 70%),#090c11;color:#f4f6ff;font:15px/1.55 system-ui,sans-serif;min-height:100vh}main{max-width:740px;margin:auto;padding:32px 16px 60px}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}header b{letter-spacing:-.6px;font-size:19px}header b:before{content:'↗';margin-right:10px;color:#91e7d0}section,details{border:1px solid #ffffff22;border-radius:18px;background:#10161fed;padding:22px;margin:16px 0}details{padding:14px 18px}h1{font-size:clamp(26px,5vw,39px);letter-spacing:-1.2px;line-height:1.15;margin:32px 0 12px}h2{font-size:18px;margin:0 0 10px}p,small,li{color:#b8c6da}button,a,input,textarea,select{font:inherit;color:inherit;border-radius:10px;background:#222e3f;border:1px solid #ffffff22;padding:10px 14px;max-width:100%}button,a,summary{cursor:pointer}button:hover,a:hover{filter:brightness(1.16)}button:disabled{opacity:.5;cursor:default}.primary,a{background:#abccff;color:#092348;font-weight:650;text-decoration:none}textarea,input:not([type=checkbox]){display:block;width:100%;margin:10px 0;background:#090e16}textarea{font:13px monospace;resize:vertical;min-height:80px;word-break:break-all}output{display:block;color:#9adfc6;margin:14px 0;overflow-wrap:anywhere}strong{font:600 23px monospace;letter-spacing:2px}progress{width:100%;accent-color:#83d5b8}#name{overflow-wrap:anywhere;unicode-bidi:isolate}[hidden]{display:none!important}label{display:block}input[type=checkbox]{accent-color:#a4ceff}#problem{color:#ffaaa2}small{display:block;margin-top:10px}
+</style></head>
+<body><main>
+<div id="route" role="status"></div><header><b>LocalBridge</b><div class="row"><span>WebRTC</span><button id="lang">English</button><button id="reset" data-i="Sıfırla|Reset"></button></div></header>
+<h1 data-i="İnternet üzerinden dosya aktar|Transfer a file over the internet"></h1>
+<p data-i="İki tarafta da bu sayfayı açık tut. Tek seferde bir dosya, en fazla 64 MiB. Davet ve yanıt kodları ağ adreslerini içerebilir. Yalnızca karşı tarafa özel bir kanaldan ilet.|Keep this page open at both ends. One file per session, up to 64 MiB. Invite and reply codes can contain network addresses. Exchange them privately with the intended person."></p>
+<output id="status" aria-live="polite"></output><output id="problem" role="alert"></output>
+<div id="start">
+<section><h2 data-i="1 · Bağlantıyı başlat|1 · Start a connection"></h2>
+<p data-i="Gönderen davet oluşturur. Alıcı, daveti aşağıya yapıştırıp yanıt kodunu gönderene iletir.|The sender creates an invite. The receiver pastes it below and returns a reply code to the sender."></p>
+<div class="row"><button class="primary" id="offer" data-i="Davet oluştur|Create invite"></button><button id="join" data-i="Davetim var|I have an invite"></button></div></section>
+<details id="network"><summary data-i="Ağ seçenekleri|Network options"></summary>
+<label><input type="checkbox" id="relay"> Global Relay · <span data-i="Yalnızca TURN|TURN only"></span></label>
+<p data-i="İki tarafta da etkinleştir. Güvendiğin TURN sunucusunu ve geçici hesabını gir. Doğrudan bağlantıya geri dönülmez.|Enable on both ends. Enter your trusted TURN server and temporary credentials. No fallback to a direct connection."></p>
+<label><input type="checkbox" id="stun" checked> Google STUN · stun.l.google.com:19302</label>
+<p data-i="STUN genel IP adresini bulur. Doğrudan bağlantı engelleniyorsa iki taraf da kendi TURN hizmetini ayarlayıp tekrar denemeli. TURN şifreli trafiği iletir. Bilgiler kodlara eklenmez.|STUN discovers your public IP. If direct connections fail, configure your own TURN service on both ends and retry. TURN relays encrypted traffic. Credentials stay out of the codes."></p>
+<input id="turn" aria-label="TURN URL" placeholder="turns:turn.example.org:5349" autocomplete="off">
+<input id="user" aria-label="TURN username" placeholder="TURN username" autocomplete="off">
+<input id="pass" aria-label="TURN credential" type="password" placeholder="TURN credential" autocomplete="off"></details>
+<small data-i="Varsayılan olarak IP keşfi için Google STUN kullanılır. Ağ seçeneklerinden kapatabilirsin.|Google STUN is used by default for address discovery. You can disable it in Network options."></small>
+</div>
+<section id="pair" hidden>
+<div id="outgoing" hidden><h2 id="outLabel"></h2>
+<textarea readonly aria-labelledby="outLabel" id="out"></textarea><button id="copy" data-i="Kodu kopyala|Copy code"></button></div>
+<div id="incoming"><h2 style="margin-top:16px" id="inLabel"></h2><textarea maxlength="50000" id="input" aria-labelledby="inLabel" spellcheck="false"></textarea>
+<button class="primary" id="apply" data-i="Devam et|Continue"></button></div></section>
+<section id="verify" hidden><h2 data-i="2 · İki ekrandaki numarayı karşılaştır|2 · Compare the numbers on both screens"></h2>
+<strong id="fingerprint"></strong>
+<p data-i="Karşı tarafla sesli olarak doğrula. Farklıysa sıfırla.|Confirm this number with the other person by voice. Reset if different."></p>
+<button class="primary" id="confirm" data-i="Numaralar aynı|Numbers match"></button></section>
+<section id="transfer" hidden>
+<h2 data-i="3 · Dosya aktarımı|3 · File transfer"></h2>
+<div id="picker" hidden><input id="file" type="file" aria-label="File"><button class="primary" id="send" data-i="Gönderim isteği yolla|Request transfer"></button></div>
+<p id="name"></p><div id="consent" hidden><button class="primary" id="accept" data-i="Kabul et|Accept"></button> <button id="reject" data-i="Reddet|Decline"></button></div>
+<progress hidden id="progress" value="0" max="1"></progress>
+<a hidden id="download" data-i="Dosyayı kaydet|Save file"></a>
+</section>
+<small data-i="Tarayıcı oturumu masaüstü uygulamasından bağımsızdır. Yaygın çalıştırılabilir uzantılar engellenir. Yalnızca güvendiğin dosyaları aç.|The browser session is independent of the app. Common executable extensions are blocked. Open only files you trust."></small>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),max=64*1024*1024,chunk=16384;
+let en=!navigator.language.startsWith('tr');
+const T=(tr,english)=>en?english:tr;
+function translate(){
+ document.documentElement.lang=en?'en':'tr';
+ for(const el of document.querySelectorAll('[data-i]'))el.textContent=el.dataset.i.split('|')[+en];
+ $('lang').textContent=en?'Türkçe':'English';
+}
+translate();
+const relay=$('relay');
+function mode(){
+ $('stun').disabled=relay.checked;
+ if(relay.checked){$('stun').checked=false;$('network').open=true}
+}
+relay.onchange=mode;
+relay.checked=location.hash==='#relay';
+mode();
+function configured(){
+ if(!relay.checked)return true;
+ if(/^turns?:[^\s]+$/i.test($('turn').value.trim()) && $('user').value.trim() && $('pass').value)return true;
+ $('network').open=true;
+ $('problem').textContent=T('TURN adresi, kullanıcı adı ve parola gerekli.','Enter TURN URL, username and password.');
+ return false;
+}
+$('lang').onclick=()=>{en=!en;translate()};
+let pc,channel,sender,phase='start',file,parts=[],received=0,url,timer,localOK=false,remoteOK=false,epoch=0;
+function status(text){$('status').textContent=text}
+function show(id,visible=true){$(id).hidden=!visible}
+function close(){
+ epoch++;clearTimeout(timer);if(channel){channel.onclose=null;channel.close()}if(pc)pc.close();
+ channel=pc=file=null;parts=[];received=0;localOK=remoteOK=false;
+}
+function reset(){
+ close();if(url)URL.revokeObjectURL(url);url=null;
+ for(const id of ['pair','verify','outgoing','transfer','picker','consent','progress','download'])show(id,false);
+ $('network').hidden=false;$('route').textContent='';show('start');show('incoming');$('lang').disabled=false;
+ for(const id of ['input','out','file','pass'])$(id).value='';
+ $('name').textContent=$('problem').textContent='';status('');phase='start';$('progress').value=0;
+}
+$('reset').onclick=reset;
+const fail=(message)=>{
+ if(phase==='done'||phase==='failed')return;
+ close();phase='failed';status('');$('problem').textContent=message;
+ for(const id of ['pair','verify','transfer','start'])show(id,false);
+};
+const lost=()=>fail(T('Bağlantı kurulamadı veya kesildi. Sıfırla ve yeniden dene. Gerekirse TURN kullan.','Connection failed or closed. Reset and try again, using TURN if needed.'));
+function start(isSender){
+ sender=isSender;const iceServers=[];
+ if(!relay.checked && $('stun').checked)iceServers.push({urls:'stun:stun.l.google.com:19302'});
+ const turn=$('turn').value.trim();
+ if(turn){
+  if(!/^turns?:/i.test(turn))throw Error();
+  iceServers.push({urls:turn,username:$('user').value,credential:$('pass').value});
+ }
+ pc=new RTCPeerConnection({iceServers,iceTransportPolicy:relay.checked?'relay':'all'});
+ $('network').hidden=true;
+ $('pass').value='';const current=pc;
+ pc.onconnectionstatechange=()=>{if(current===pc&&pc.connectionState==='failed')lost()};
+ show('start',false);$('lang').disabled=true;
+ if(sender)bind(pc.createDataChannel('bridge-v1',{ordered:true}));
+ else pc.ondatachannel=e=>{if(pc===current&&!channel&&e.channel.label==='bridge-v1')bind(e.channel);else e.channel.close()};
+}
+async function publish(){
+ const current=pc;
+ status(T('Ağ adresleri hazırlanıyor…','Gathering network addresses…'));
+ await current.setLocalDescription(sender?await current.createOffer():await current.createAnswer());
+ if(current.iceGatheringState!=='complete')await new Promise(resolve=>{
+   const stop=setTimeout(resolve,12000);
+   current.onicegatheringstatechange=()=>{if(current.iceGatheringState==='complete'){clearTimeout(stop);resolve()}};
+ });
+ if(pc!==current||phase!=='pair')return;
+ if(relay.checked&&!/ typ relay(?: |\r|\n)/.test(current.localDescription.sdp)){
+   fail(T('TURN erişimi başarısız. Adres ve hesabı kontrol et.','No TURN route. Check server and credentials.'));return;
+ }
+ $('out').value='LB1.'+btoa(JSON.stringify(current.localDescription));
+ $('outLabel').textContent=sender?T('Daveti alıcıya gönder','Send invite to receiver'):T('Yanıtı gönderene ilet','Return reply to sender');
+ show('pair');show('outgoing');show('incoming',sender);
+ $('inLabel').textContent=T('Yanıt kodunu yapıştır','Paste the reply code');
+ status(sender?T('Yanıt bekleniyor','Waiting for reply'):T('Gönderen yanıtı girince bağlantı açılır.','Waiting for sender to enter reply.'));
+ timer=setTimeout(lost,300000);
+}
+$('offer').onclick=async()=>{if(!configured())return;try{phase='pair';start(true);await publish()}catch{lost()}};
+$('join').onclick=()=>{if(!configured())return;sender=false;phase='pair';show('start',false);show('pair');$('lang').disabled=true;$('inLabel').textContent=T('Daveti yapıştır','Paste invite')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);status(T('Kopyalandı','Copied'))}catch{$('out').select();status(T('Seçili kodu kopyala','Copy the selected code'))}};
+$('apply').onclick=async()=>{
+ if(phase!=='pair')return;
+ const code=$('input').value.trim();let desc;
+ try{
+  if(!code.startsWith('LB1.')||code.length>50000)throw Error();
+  desc=JSON.parse(atob(code.slice(4)));
+  if(desc.type!==(sender?'answer':'offer')||typeof desc.sdp!=='string'||!/^m=application /m.test(desc.sdp)||/^m=(?!application )/m.test(desc.sdp))throw Error();
+ }catch{$('problem').textContent=T('Geçersiz kod. Kodu eksiksiz yapıştır.','Invalid code. Paste the entire code.');return}
+ $('problem').textContent='';show('incoming',false);
+ try{
+  if(!sender)start(false);
+  await pc.setRemoteDescription(desc);
+  if(!sender)await publish();
+  else if(phase==='pair'){clearTimeout(timer);timer=setTimeout(lost,45000);status(T('Bağlanıyor…','Connecting…'))}
+ }catch{lost()}
+};
+function bind(dc){
+ const generation=epoch;channel=dc;dc.binaryType='arraybuffer';
+ dc.onclose=()=>{if(generation===epoch)lost()};
+ dc.onerror=dc.onclose;
+ dc.onmessage=e=>{if(generation===epoch)try{message(e.data)}catch{lost()}};
+ dc.onopen=async()=>{
+  try{
+   if(generation!==epoch)return;
+   clearTimeout(timer);phase='verify';show('pair',false);
+   const fingerprints=[pc.localDescription,pc.remoteDescription].map(d=>d.sdp.match(/^a=fingerprint:sha-256 ([\dA-F:]+)/im)[1]).sort().join('|');
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fingerprints));
+   if(generation!==epoch)return;
+   $('fingerprint').textContent=Array.from(new Uint8Array(digest,0,5),b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+   status(T('Bağlandı','Connected'));show('verify');
+   pc.getStats().then(stats=>{
+     if(generation!==epoch)return;
+     const transport=[...stats.values()].find(v=>v.type==='transport'&&v.selectedCandidatePairId);
+     const pair=transport&&stats.get(transport.selectedCandidatePairId);
+     if(!pair)return;
+     const routes=[pair.localCandidateId,pair.remoteCandidateId].map(id=>stats.get(id)?.candidateType);
+     if(routes.every(Boolean))$('route').textContent=routes.includes('relay')?'Global Relay · TURN':T('Doğrudan · WebRTC','Direct · WebRTC');
+   }).catch(()=>{});
+  }catch{lost()}
+ };
+}
+const tell=obj=>channel.send(JSON.stringify(obj));
+function ready(){
+ if(!localOK||!remoteOK){status(T('Diğer tarafın onayı bekleniyor','Waiting for confirmation'));return}
+ show('verify',false);show('transfer');show('picker',sender);phase='ready';
+ status(sender?T('Dosyayı seç','Choose a file'):T('Dosya isteği bekleniyor','Waiting for a file request'));
+}
+$('confirm').onclick=()=>{if(phase==='verify'){localOK=true;show('verify',false);tell({type:'verified'});ready()}};
+function valid(f){
+ return f&&typeof f.name==='string'&&f.name.length>0&&f.name.length<=255&&
+ !/[/\\:\x00-\x1f\u202a-\u202e\u2066-\u2069]|\.(exe|com|msi|msp|scr|bat|cmd|ps1|vbs|vbe|js|jse|wsf|hta|lnk|reg|apk|aab|jar|sh|url|dll|html?|svg)[. ]*$/i.test(f.name.trim())&&
+ Number.isSafeInteger(f.size)&&f.size>=0&&f.size<=max;
+}
+$('send').onclick=()=>{
+ if(!sender||phase!=='ready')return;
+ file=$('file').files[0];
+ if(!valid(file)){status(T('Geçerli bir dosya seç. Boyutu ve uzantıyı kontrol et.','Check the file size and extension.'));return}
+ phase='waiting';tell({type:'file',name:file.name,size:file.size});show('picker',false);
+ status(T('Alıcının onayı bekleniyor','Waiting for approval'));
+};
+function progress(n){show('progress');$('progress').value=file.size?n/file.size:1}
+async function transmit(){
+ const current=channel,gen=epoch;
+ try{
+  status(T('Gönderiliyor…','Sending…'));
+  for(let i=0;i<file.size;i+=chunk){
+   while(current.bufferedAmount>524288&&current.readyState==='open')await new Promise(r=>setTimeout(r,16));
+   if(gen!==epoch)return;
+   const bytes=await file.slice(i,i+chunk).arrayBuffer();
+   if(gen!==epoch)return;
+   current.send(bytes);progress(i+bytes.byteLength);
+  }
+  phase='ack';tell({type:'end'});
+ }catch{if(gen===epoch)lost()}
+}
+$('accept').onclick=()=>{if(phase==='request'){phase='receive';show('consent',false);status(T('Alınıyor…','Receiving…'));tell({type:'accept'})}};
+$('reject').onclick=()=>{if(phase==='request'){tell({type:'reject'});finish(false)}};
+function finish(ok){
+ phase='done';show('consent',false);
+ status(ok?T('Aktarım tamamlandı.','Transfer complete.'):T('Dosya reddedildi.','File declined.'));
+ if(ok)progress(file.size);
+ if(channel)channel.close();
+}
+function message(data){
+ if(phase==='done')return;
+ if(data instanceof ArrayBuffer){
+  if(phase!=='receive'||data.byteLength!==Math.min(chunk,file.size-received)||!data.byteLength)throw Error();
+  parts.push(data);received+=data.byteLength;progress(received);return;
+ }
+ if(typeof data!=='string'||data.length>2048)throw Error();
+ const msg=JSON.parse(data);
+ if(msg.type==='verified'&&phase==='verify'&&!remoteOK){remoteOK=true;ready();return}
+ if(!sender&&phase==='ready'&&msg.type==='file'){
+  if(!valid(msg)){tell({type:'reject'});finish(false);return}
+  file=msg;phase='request';$('name').textContent=file.name+' · '+file.size.toLocaleString()+' B';show('consent');return;
+ }
+ if(sender&&phase==='waiting'){
+  if(msg.type==='reject'){finish(false);return}
+  if(msg.type==='accept'){phase='send';transmit();return}
+ }
+ if(phase==='receive'&&msg.type==='end'&&received===file.size){
+  url=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));parts=[];
+  $('download').href=url;$('download').download=file.name;show('download');
+  tell({type:'ok'});finish(true);return;
+ }
+ if(phase==='ack'&&msg.type==='ok'){finish(true);return}
+ throw Error();
+}
+</script></body></html>

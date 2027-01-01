@@ -114,19 +114,42 @@ class StagedFileItem {
     return true;
   }
 
-  Stream<List<int>> openReadStream() {
+  Stream<List<int>> openReadStream({int start = 0}) {
+    final safeStart = start < 0 ? 0 : start;
     if (streamFactory != null) {
-      return streamFactory!();
+      final base = streamFactory!();
+      if (safeStart == 0) return base;
+      return _skipLeadingBytes(base, safeStart);
     }
     final p = path;
     if (p != null && p.isNotEmpty) {
-      return File(p).openRead();
+      return File(p).openRead(safeStart == 0 ? null : safeStart);
     }
     final b = bytes;
     if (b != null) {
-      return Stream<List<int>>.value(b);
+      if (safeStart >= b.length) return const Stream<List<int>>.empty();
+      return Stream<List<int>>.value(
+        safeStart == 0 ? b : b.sublist(safeStart),
+      );
     }
     throw const FileSystemException('Unable to read selected file');
+  }
+
+  static Stream<List<int>> _skipLeadingBytes(
+    Stream<List<int>> source,
+    int skip,
+  ) async* {
+    var remaining = skip;
+    await for (final chunk in source) {
+      if (remaining <= 0) {
+        yield chunk;
+      } else if (chunk.length <= remaining) {
+        remaining -= chunk.length;
+      } else {
+        yield chunk.sublist(remaining);
+        remaining = 0;
+      }
+    }
   }
 }
 
@@ -223,19 +246,24 @@ class FileStagingController extends ChangeNotifier {
           );
         } else if (stat.type == FileSystemEntityType.directory) {
           final dir = Directory(trimmed);
-          await for (final entity in dir.list(recursive: false, followLinks: false)) {
+          var count = 0;
+          await for (final entity in dir.list(recursive: true, followLinks: false)) {
+            if (count >= 500) break;
             if (entity is File) {
-              final fStat = await entity.stat();
-              final sep = entity.path.contains('\\') ? '\\' : '/';
-              final name = entity.path.split(sep).last;
-              staged.add(
-                StagedFileItem(
-                  id: 'path:${entity.path}',
-                  name: name,
-                  size: fStat.size,
-                  path: entity.path,
-                ),
-              );
+              try {
+                final fStat = await entity.stat();
+                final sep = entity.path.contains('\\') ? '\\' : '/';
+                final name = entity.path.split(sep).last;
+                staged.add(
+                  StagedFileItem(
+                    id: 'path:${entity.path}',
+                    name: name,
+                    size: fStat.size,
+                    path: entity.path,
+                  ),
+                );
+                count++;
+              } catch (_) {}
             }
           }
         }

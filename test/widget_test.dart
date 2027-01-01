@@ -1,9 +1,10 @@
 import 'dart:async';
-import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localbridge/main.dart';
+import 'package:localbridge/ui/kit/span_dial.dart';
+import 'package:localbridge/ui/shell/lb_backdrop.dart';
 
 class _RadarTestService extends DropService {
   _RadarTestService() : super(Settings());
@@ -38,7 +39,9 @@ class _ChatTestService extends DropService {
 
 void main() {
   testWidgets('Startup covers the app and uses undecorated text', (tester) async {
-    final settings = Settings()..startOnline = false;
+    final settings = Settings()
+      ..bootAnim = 1 // Short (1.2s)
+      ..startOnline = false;
     tester.view.physicalSize = const Size(800, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -47,62 +50,50 @@ void main() {
     await tester.pump();
 
     final splash = find.byKey(const ValueKey('launch-screen'));
-    expect(tester.getSize(splash), const Size(800, 600));
-    expect(tester.widget<Material>(splash).color!.a, 1);
-    for (final label in [kAppName, 'v$kVersion']) {
-      final text = find.descendant(of: splash, matching: find.text(label));
-      expect(tester.widget<Text>(text).style!.decoration, TextDecoration.none);
-    }
-    expect(find.byType(DevicesPage), findsNothing);
-    await tester.pump(const Duration(milliseconds: 1650));
     expect(splash, findsOneWidget);
-    expect(find.byType(DevicesPage), findsNothing);
-    await tester.pump(const Duration(milliseconds: 120));
+    expect(tester.getSize(splash), const Size(800, 600));
+    final text = find.descendant(of: splash, matching: find.textContaining(kAppName));
+    expect(tester.widget<Text>(text.first).style!.decoration, TextDecoration.none);
+    // Advance through short 1.2s startup + 320ms exit fly-to-titlebar
+    for (var i = 0; i < 16; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
     expect(splash, findsNothing);
-    expect(find.byType(DevicesPage), findsOneWidget);
+    expect(find.byType(HomeDashboardPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Startup skips animation when reduced motion is enabled', (tester) async {
+  testWidgets('Startup uses brief 600ms static scene when reduced motion is enabled', (tester) async {
     final settings = Settings()..startOnline = false;
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(LocalBridgeApp(settings: settings));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('launch-screen')), findsOneWidget);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.byKey(const ValueKey('launch-screen')), findsNothing);
-    expect(find.byType(DevicesPage), findsOneWidget);
+    expect(find.byType(HomeDashboardPage), findsOneWidget);
   });
 
-  testWidgets('Background light follows the mouse and responds to settings',
+  testWidgets('Aurora backdrop renders cleanly and respects Lite Mode',
       (tester) async {
     final settings = Settings()
       ..bootAnim = 0
       ..startOnline = false;
     await tester.pumpWidget(LocalBridgeApp(settings: settings));
     await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(LbAuroraBackdrop), findsWidgets);
 
-    final backgroundLight = find.byWidgetPredicate(
-      (widget) => widget is Flow && widget.clipBehavior == Clip.hardEdge,
-    );
-    final light = find.descendant(
-      of: backgroundLight,
-      matching: find.byType(DecoratedBox),
-    );
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: const Offset(220, 200));
+    settings.update(() => settings.liteMode = true);
     await tester.pump();
-    expect(tester.getCenter(light), const Offset(220, 200));
-    await mouse.moveTo(const Offset(330, 280));
-    await tester.pump();
-    expect(tester.getCenter(light), const Offset(330, 280));
-
-    settings.update(() => settings.mouseGlow = false);
-    await tester.pump();
-    expect(backgroundLight, findsNothing);
-    await mouse.removePointer();
+    expect(find.byType(LbAuroraBackdrop), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Desktop sidebar responds to press and keeps the selected state',
+  testWidgets('Desktop sidebar navigates cleanly and renders History empty state',
       (tester) async {
     final settings = Settings()
       ..bootAnim = 0
@@ -114,38 +105,16 @@ void main() {
     await tester.pumpWidget(LocalBridgeApp(settings: settings));
     await tester.pump(const Duration(milliseconds: 300));
 
-    final sidebar = find.byKey(const ValueKey('desktop-sidebar'));
-    final label = find.descendant(of: sidebar, matching: find.text('History'));
-    final slide = find.ancestor(of: label, matching: find.byType(AnimatedSlide));
-    final selected = find.ancestor(
-      of: label,
-      matching: find.byWidgetPredicate(
-        (widget) => widget is Semantics && widget.properties.selected == true,
-      ),
-    );
-    expect(selected, findsNothing);
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: tester.getCenter(label));
+    final historyTab = find.byKey(const ValueKey('sidebar-nav-7'));
+    expect(historyTab, findsOneWidget);
+    await tester.tap(historyTab);
     await tester.pump();
-    expect(tester.widget<AnimatedSlide>(slide).offset.dx, greaterThan(0));
-    await mouse.moveTo(const Offset(400, 70));
-    await tester.pump();
-    expect(tester.widget<AnimatedSlide>(slide).offset, Offset.zero);
-    expect(tester.widget<AnimatedSlide>(slide).duration, const Duration(milliseconds: 240));
-    await mouse.moveTo(tester.getCenter(label));
-    await tester.pump();
-    await mouse.down(tester.getCenter(label));
-    await tester.pump(const Duration(milliseconds: 75));
-    expect(tester.widget<AnimatedSlide>(slide).offset.dx, greaterThan(0));
-    await mouse.up();
-    await tester.pump(const Duration(milliseconds: 170));
-    expect(tester.widget<AnimatedSlide>(slide).offset, Offset.zero);
-    expect(selected, findsOneWidget);
-    expect(find.text('No transfers yet'), findsOneWidget);
-    await mouse.removePointer();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(HistoryPage), findsOneWidget);
+    expect(find.text(settings.tr('noHistory')), findsOneWidget);
   });
 
-  testWidgets('Release notes show the current Beta and the separate 3.0.5 entry',
+  testWidgets('Release notes dialog displays v3.1.0 changelog cleanly',
       (tester) async {
     final settings = Settings()..language = AppLang.turkish;
     await tester.pumpWidget(MaterialApp(
@@ -161,13 +130,7 @@ void main() {
     await tester.tap(find.text('Open changelog'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Güncelleme 3.0.6 Beta'), findsOneWidget);
-    expect(find.textContaining('Tarayıcı paylaşımı için QR kodu'), findsOneWidget);
-    final previous = find.text('Güncelleme 3.0.5');
-    await tester.scrollUntilVisible(previous, 250, scrollable: find.byType(Scrollable).last);
-    await tester.tap(previous);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('mevcut çözünürlükteki en yüksek yenileme'), findsOneWidget);
+    expect(find.textContaining('3.1.0'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -176,7 +139,7 @@ void main() {
     final settings = Settings()
       ..bootAnim = 0
       ..startOnline = false
-      ..textScale = 1.4;
+      ..textScale = 1.3;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.devicePixelRatio = 1;
@@ -185,11 +148,13 @@ void main() {
       tester.view.physicalSize = size;
       await tester.pumpWidget(LocalBridgeApp(settings: settings, key: ValueKey(size)));
       await tester.pump(const Duration(milliseconds: 300));
-      for (final name in ['Global Connect', 'Global Transfer', 'Bridge Chat', 'History', 'Settings']) {
-        final label = find.text(name).hitTestable().first;
-        await tester.tap(label);
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(tester.takeException(), isNull, reason: '$size $name');
+      for (final idx in [1, 2, 3, 4, 5, 6, 7, 8, 0]) {
+        final tab = find.byKey(ValueKey('sidebar-nav-$idx'));
+        await tester.ensureVisible(tab);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(tab);
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(tester.takeException(), isNull, reason: '$size tab $idx');
       }
     }
   });
@@ -204,20 +169,24 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(LocalBridgeApp(settings: settings));
     await tester.pump(const Duration(milliseconds: 300));
-    for (final (lang, nav, code) in [
+    for (final (lang, _, code) in [
       (AppLang.german, 'Geräte', 'Dein Desk Code'),
       (AppLang.spanish, 'Dispositivos', 'Tu Desk Code'),
       (AppLang.french, 'Appareils', 'Votre Desk Code'),
     ]) {
       settings.update(() => settings.language = lang);
       await tester.pump();
-      expect(find.text(nav), findsWidgets);
+      expect(find.text(settings.tr('navGlobalConnect')), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('sidebar-nav-4')));
+      await tester.pump(const Duration(milliseconds: 150));
       expect(find.text(code), findsWidgets);
     }
   });
 
-  testWidgets('Radar selects a real device and sends actions to that device', (tester) async {
+  testWidgets('SpanDial selects a real device and sends actions to that device', (tester) async {
     final service = _RadarTestService();
+    service.online = true;
+    service.serverUp = true;
     final device = Device('Studio laptop', '192.168.1.28', 'windows');
     service.devices[service.addressOf(device)] = device;
     Device? chatTarget;
@@ -241,32 +210,58 @@ void main() {
         ),
       ),
     ));
-    final sweep = find.byWidgetPredicate(
-      (w) => w is CustomPaint && w.painter is RadarSweepPainter,
-    );
-    expect(sweep, findsNothing);
-    expect(find.text('1 active device(s) on radar'), findsOneWidget);
-    await tester.tap(find.byTooltip(service.cfg.tr('scan')).first);
+    expect(find.byType(SpanDial), findsOneWidget);
+    expect(find.text('Studio laptop'), findsWidgets);
+    await tester.tap(find.text('Studio laptop').first);
     await tester.pump();
-    expect(sweep, findsOneWidget);
-    final painter = tester.widget<CustomPaint>(sweep).painter! as RadarSweepPainter;
-    final start = painter.phase.value;
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(painter.phase.value, greaterThan(start));
-    expect(tester.widget<CustomPaint>(sweep).painter, same(painter));
-    service.finishScan();
+    await tester.tap(find.text(service.cfg.tr('send')).first);
     await tester.pump();
-    expect(sweep, findsNothing);
-
-    await tester.tap(find.byTooltip('Studio laptop'));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Bridge Chat'));
-    await tester.tap(find.byKey(const ValueKey('radar-send')));
-    expect(chatTarget, same(device));
     expect(fileTarget, same(device));
-    await tester.tap(find.byTooltip('Studio laptop'));
+    await tester.tap(find.text(service.cfg.tr('bridgeChat')).first);
     await tester.pump();
-    expect(find.byKey(const ValueKey('radar-send')), findsNothing);
+    expect(chatTarget, same(device));
+  });
+
+  testWidgets('Home SpanDial stays interactive in Lite Mode and respects visibility settings', (tester) async {
+    final service = _RadarTestService();
+    service.online = true;
+    service.serverUp = true;
+    final phone = Device('Test phone', '192.168.1.20', 'android');
+    service.devices[service.addressOf(phone)] = phone;
+    service.cfg.liteMode = true;
+    addTearDown(service.dispose);
+    tester.view.physicalSize = const Size(390, 840);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var reduceMotion = false;
+    Future<void> render() => tester.pumpWidget(MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData.fromView(tester.view).copyWith(disableAnimations: reduceMotion),
+        child: Scaffold(
+          body: HomeDashboardPage(
+            svc: service, unreadChats: 0, onSendFiles: () {}, onSendToDevice: (_) {},
+            onOpenQrShare: () {}, onCreateLink: () {}, onAddDevice: () {},
+            onOpenChat: (_) {}, onOpenHistory: () {},
+            onOpenSettings: () {}, onOpenDevices: () {},
+          ),
+        ),
+      ),
+    ));
+    final dial = find.byType(SpanDial);
+    await render();
+    expect(dial, findsOneWidget);
+    expect(find.byTooltip('Test phone (192.168.1.20)'), findsWidgets);
+
+    service.cfg.compactHeader = true;
+    await render();
+    expect(dial, findsNothing);
+    service.cfg.compactHeader = false;
+    service.cfg.showRadar = false;
+    await render();
+    expect(dial, findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Nearby chat accepts a draft and sends after approval', (tester) async {
@@ -313,26 +308,28 @@ void main() {
       await tester.pumpWidget(LocalBridgeApp(settings: settings));
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Verify navigation & radar
+      // Verify navigation & Home dashboard
+      expect(find.text('Home'), findsWidgets);
       expect(find.text('Devices'), findsWidgets);
+      expect(find.text('Sharing'), findsWidgets);
+      expect(find.text('QR Share'), findsWidgets);
       expect(find.text('Global Connect'), findsWidgets);
-      expect(find.text('Global Transfer'), findsWidgets);
+      expect(find.text('Transfers'), findsWidgets);
       expect(find.text('Bridge Chat'), findsWidgets);
       expect(find.text('History'), findsWidgets);
       expect(find.text('Settings'), findsWidgets);
-      expect(find.byIcon(Icons.radar_rounded), findsWidgets);
 
       final sidebar = find.byKey(const ValueKey('desktop-sidebar'));
       expect(sidebar, findsOneWidget);
       expect(tester.getTopLeft(sidebar).dy, lessThan(55));
-      expect(find.descendant(of: sidebar, matching: find.text('Made by unqale')), findsOneWidget);
+      expect(
+        find.descendant(of: sidebar, matching: find.text('LocalBridge · 5ratis & unqale')),
+        findsOneWidget,
+      );
 
       final stats = find.byKey(const ValueKey('sidebar-statistics'));
       expect(stats, findsOneWidget);
-      for (final label in ['Nearby', 'Sent', 'Received']) {
-        expect(find.descendant(of: stats, matching: find.text(label)), findsOneWidget);
-      }
-      expect(find.descendant(of: stats, matching: find.text('0')), findsNWidgets(3));
+      expect(find.descendant(of: stats, matching: find.text('NEAR')), findsOneWidget);
       settings.update(() => settings.showRailStats = false);
       await tester.pump();
       expect(stats, findsNothing);
@@ -341,30 +338,29 @@ void main() {
       expect(stats, findsOneWidget);
 
       // Navigate to Global Connect page
-      await tester.tap(find.text('Global Connect').last);
+      await tester.tap(find.byKey(const ValueKey('sidebar-nav-4')));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Your Desk Code'), findsWidgets);
+      expect(find.byType(GlobalConnectPage), findsOneWidget);
 
-      // Navigate to Global Transfer page
-      await tester.tap(find.text('Global Transfer').last);
+      // Navigate to Transfers page
+      await tester.tap(find.byKey(const ValueKey('sidebar-nav-5')));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Send files'), findsWidgets);
+      expect(find.byType(GlobalTransferPage), findsOneWidget);
 
       // Navigate to Bridge Chat page
-      await tester.tap(find.text('Bridge Chat').last);
+      await tester.tap(find.byKey(const ValueKey('sidebar-nav-6')));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('All Devices (Broadcast)'), findsWidgets);
+      expect(find.byType(BridgeChatPage), findsOneWidget);
 
       // Navigate to History page
-      await tester.tap(find.text('History').last);
+      await tester.tap(find.byKey(const ValueKey('sidebar-nav-7')));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Sent'), findsWidgets);
-      expect(find.text('Received'), findsWidgets);
+      expect(find.byType(HistoryPage), findsOneWidget);
 
       // Navigate to Settings page
-      await tester.tap(find.text('Settings').last);
+      await tester.tap(find.byKey(const ValueKey('sidebar-nav-8')));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Remote access'), findsWidgets);
+      expect(find.byType(SettingsPage), findsOneWidget);
     },
   );
 

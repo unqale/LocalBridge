@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LocalBridge
+Comment=Transfer files between nearby devices
+Comment[tr]=Yakındaki cihazlar arasında dosya aktar
+Exec=/opt/localbridge/localbridge
+Icon=dev.unqale.localbridge
+Terminal=false
+Categories=Network;FileTransfer;
+StartupWMClass=dev.unqale.localbridge

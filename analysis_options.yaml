@@ -5,6 +5,7 @@ analyzer:
     - build/**
     - android/**
     - windows/**
+    - linux/**
   errors:
     deprecated_member_use: ignore
 

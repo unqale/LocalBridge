@@ -8,7 +8,7 @@ version:
   channel: "stable"
 
 project_type: app
- 
+
 # Tracks metadata for the flutter migrate command
 migration:
   platforms:
@@ -16,6 +16,9 @@ migration:
       create_revision: c197ca5199e9ee5661e865596c9c07294dfab51c
       base_revision: c197ca5199e9ee5661e865596c9c07294dfab51c
     - platform: android
+      create_revision: c197ca5199e9ee5661e865596c9c07294dfab51c
+      base_revision: c197ca5199e9ee5661e865596c9c07294dfab51c
+    - platform: linux
       create_revision: c197ca5199e9ee5661e865596c9c07294dfab51c
       base_revision: c197ca5199e9ee5661e865596c9c07294dfab51c
     - platform: windows

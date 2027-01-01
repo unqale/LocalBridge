@@ -27,10 +27,6 @@ namespace {
 
 constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
-constexpr const wchar_t kGetPreferredBrightnessRegKey[] =
-    L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
-constexpr const wchar_t kGetPreferredBrightnessRegValue[] = L"AppsUseLightTheme";
-
 static int g_active_window_count = 0;
 
 using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
@@ -90,7 +86,7 @@ const wchar_t* WindowClassRegistrar::GetWindowClass() {
         LoadImage(window_class.hInstance, MAKEINTRESOURCE(IDI_APP_ICON),
                   IMAGE_ICON, GetSystemMetrics(SM_CXICON),
                   GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR));
-    window_class.hbrBackground = CreateSolidBrush(RGB(7, 8, 20));
+    window_class.hbrBackground = CreateSolidBrush(RGB(11, 13, 20));
     window_class.lpszMenuName = nullptr;
     window_class.lpfnWndProc = Win32Window::WndProc;
     RegisterClass(&window_class);
@@ -289,7 +285,8 @@ Win32Window::MessageHandler(HWND hwnd,
     }
 
     case WM_ACTIVATE:
-      if (child_content_ != nullptr) {
+      if (LOWORD(wparam) != WA_INACTIVE && !IsIconic(hwnd) &&
+          child_content_ != nullptr) {
         SetFocus(child_content_);
       }
       return 0;
@@ -350,14 +347,21 @@ bool Win32Window::OnCreate() {
 
 void Win32Window::OnDestroy() {}
 
+void Win32Window::SetDarkFrame(bool dark) {
+  dark_frame_ = dark;
+  if (window_handle_) {
+    UpdateTheme(window_handle_);
+  }
+}
+
 void Win32Window::UpdateTheme(HWND const window) {
-  BOOL enable_dark_mode = TRUE;
+  BOOL enable_dark_mode = dark_frame_ ? TRUE : FALSE;
   DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE,
                         &enable_dark_mode, sizeof(enable_dark_mode));
-  COLORREF caption_color = RGB(8, 9, 12);
+  COLORREF caption_color = dark_frame_ ? RGB(11, 13, 20) : RGB(242, 245, 249);
   DwmSetWindowAttribute(window, DWMWA_CAPTION_COLOR,
                         &caption_color, sizeof(caption_color));
-  COLORREF border_color = RGB(34, 38, 49);
+  COLORREF border_color = dark_frame_ ? RGB(36, 46, 64) : RGB(203, 213, 226);
   DwmSetWindowAttribute(window, DWMWA_BORDER_COLOR,
                         &border_color, sizeof(border_color));
   DWORD corner_pref = 2;  // DWMWCP_ROUND

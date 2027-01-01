@@ -6,10 +6,12 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localbridge/main.dart';
+import 'package:localbridge/core/defender.dart';
 
 final class _TestFile extends PlatformFile {
+  _TestFile([this.name = 'desk-test.txt']);
   @override
-  String get name => 'desk-test.txt';
+  final String name;
   @override
   Uri get uri => Uri.dataFromString('hello');
   @override
@@ -27,24 +29,81 @@ final class _TestFile extends PlatformFile {
   }
 }
 
+// Reconnecting by address (without discovery) expects TLS on HTTP + 2.
+// Keep both ports clear of the OS ephemeral client range and other fixtures.
+int _nextPort = 24100;
 Future<int> _freePort() async {
-  final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-  final port = server.port;
-  await server.close();
-  return port;
+  while (_nextPort < 32000) {
+    final port = _nextPort;
+    _nextPort += 4;
+    ServerSocket? http;
+    ServerSocket? tls;
+    try {
+      http = await ServerSocket.bind(InternetAddress.anyIPv4, port);
+      tls = await ServerSocket.bind(InternetAddress.anyIPv4, port + 2);
+      return port;
+    } on SocketException {
+      continue;
+    } finally {
+      await http?.close();
+      await tls?.close();
+    }
+  }
+  throw StateError('No free HTTP/TLS test port pair');
 }
 
 Future<T> _waitFor<T>(T? Function() value) async {
+  final where = StackTrace.current;
   final timeout = Stopwatch()..start();
   while (timeout.elapsed < const Duration(seconds: 8)) {
     final result = value();
     if (result != null) return result;
     await Future<void>.delayed(const Duration(milliseconds: 25));
   }
-  throw StateError('Timed out waiting for connection state');
+  throw StateError('Timed out waiting for connection state at $where');
 }
 
 void main() {
+  const vmPort = int.fromEnvironment('LOCALBRIDGE_TEST_VM_PORT');
+  if (vmPort > 0) {
+    test('send a TLS file to the isolated Linux VM', () async {
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+      addTearDown(() => client.close(force: true));
+      final request = await client.getUrl(Uri.http('127.0.0.1:$vmPort', '/api/info'));
+      final reply = await request.close();
+      final info = jsonDecode(await utf8.decoder.bind(reply).join());
+      expect(info['platform'], 'linux');
+      expect(info['alias'], 'DebianVM');
+      expect(info['tlsPort'], vmPort + 2);
+      expect(info['certFingerprint'], isNotEmpty);
+      final peer = Device(info['alias'], '127.0.0.1', info['platform'],
+          port: vmPort, tlsPort: info['tlsPort'],
+          certFingerprint: info['certFingerprint'], deskId: info['deskId']);
+      final dir = await Directory.systemTemp.createTemp('localbridge-interop-');
+      addTearDown(() => dir.delete(recursive: true));
+      final sender = DropService(Settings()
+        ..deviceName = 'Interop'
+        ..autoScan = false
+        ..haptics = false
+        ..port = await _freePort(), storageDirectory: dir);
+      addTearDown(sender.dispose);
+      unawaited(sender.start());
+      await _waitFor(() => sender.serverUp ? true : null);
+      await sender.sendFiles(peer, [_TestFile()]);
+      expect(sender.history.first.sent, isTrue);
+    }, timeout: const Timeout(Duration(seconds: 60)));
+  }
+
+  test('Protect Mode blocks Linux launchers and installers', () {
+    final cfg = Settings()..protectMode = true;
+    for (final name in ['x.Desktop', 'x.AppImage', 'x.deb', 'x.rpm',
+      'x.pkg.tar.zst', 'x.sh', 'x.run', 'x.so']) {
+      expect(cfg.blocksName(name), isTrue, reason: name);
+    }
+    expect(cfg.blocksName('notes.tar.zst'), isFalse);
+    expect(cfg.blocksName('notes.desktop.txt'), isFalse);
+  });
+
   test(
     'Desk Code asks consent, then supports two-way chat and file transfer',
     () async {
@@ -52,14 +111,23 @@ void main() {
         'localbridge-desk-test-',
       );
       addTearDown(() => destination.delete(recursive: true));
+      var scanResult=ScanResult.clean;
+      var scans=0;
       final receiver = DropService(
         Settings()
           ..deskId = 'ABCD2345'
+          ..defenderScan = true
+          ..clamScan = true
           ..deviceName = 'Receiving PC'
           ..port = await _freePort()
           ..haptics = false
           ..autoScan = false
           ..saveDir = destination.path,
+        scanFile:(file)async{
+          expect(await file.readAsString(),'hello');
+          scans++;
+          return scanResult;
+        },
         storageDirectory: Directory('${destination.path}/receiver'),
       );
       final sender = DropService(
@@ -79,6 +147,24 @@ void main() {
       unawaited(sender.start());
       await _waitFor(() => sender.serverUp ? true : null);
 
+      expect(receiver.httpPort, receiver.cfg.port);
+      expect(receiver.tlsActive, isTrue);
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+      Future<int> status(String path) async {
+        final request = await client.getUrl(Uri.http('127.0.0.1:${receiver.cfg.port}', path));
+        final response = await request.close();
+        await response.drain<void>();
+        return response.statusCode;
+      }
+      receiver.cfg.requireIncomingTls = true;
+      expect(await status('/api/info'), 200);
+      expect(await status('/api/upload-status'), 426);
+      expect(receiver.audit.first.event, SecurityEvent.tls);
+      receiver.clearAudit();
+      expect(receiver.audit, isEmpty);
+      receiver.cfg.requireIncomingTls = false;
+      expect(await status('/api/upload-status'), isNot(426));
       expect(
         (await sender.connectDesk(sender.deskCode)).error,
         'deskOwnCodeError',
@@ -89,11 +175,22 @@ void main() {
       receiver.resolve(first, false);
       expect((await declined).error, 'deskDeclined');
 
-      final accepted = sender.connectDesk(receiver.deskCode);
+      receiver.cfg
+        ..autoAccept = true
+        ..autoAcceptTrusted = true
+        ..protectMode = true;
+      final accepted = sender.connectDesk('ABCD · 2345');
       final second = await _waitFor(() => receiver.pending);
       expect(second.from, 'Sending PC');
       receiver.resolve(second, true);
       final other = (await accepted).device!;
+      expect(other.hasTls, isTrue);
+      expect(receiver.secureChatCount, 1);
+      expect(receiver.plainChatCount, 0);
+      expect(sender.secureChatCount, 1);
+      expect(other.certFingerprint, receiver.certFingerprint);
+      expect(receiver.cfg.allowAuto, isFalse);
+      expect(receiver.cfg.allowTrustedAuto, isFalse);
       final replyTo = receiver.sortedDevices().single;
       expect(other.alias, 'Receiving PC');
       expect(replyTo.alias, 'Sending PC');
@@ -121,6 +218,17 @@ void main() {
         isTrue,
       );
 
+      final req = await client.postUrl(Uri.parse('http://127.0.0.1:${receiver.cfg.port}/api/connect'));
+      req.headers.contentType = ContentType.json;
+      req.write('{}');
+      final plain = await req.close();
+      expect(plain.statusCode, 426);
+      await plain.drain<void>();
+
+      await sender.sendFiles(other, [_TestFile('document.pdf.EXE')])
+          .timeout(const Duration(seconds: 6));
+      expect(receiver.pending, isNull);
+      expect(await File('${destination.path}/document.pdf.EXE').exists(), isFalse);
       final transfer = sender.sendFiles(other, [_TestFile()]);
       final file = await _waitFor(() => receiver.pending);
       expect(file.connection, isFalse);
@@ -132,6 +240,16 @@ void main() {
         'hello',
       );
       expect(receiver.history.single.peer, 'Sending PC');
+      if(Platform.isWindows || Platform.isLinux){
+        expect(scans,1);
+        scanResult=ScanResult.unavailable;
+        final denied=sender.sendFiles(other,[_TestFile('scan-unavailable.txt')]);
+        receiver.resolve(await _waitFor(()=>receiver.pending),true);
+        await denied;
+        expect(scans,2);
+        expect(await File('${destination.path}/scan-unavailable.txt').exists(),false);
+        expect(receiver.audit.any((e)=>e.event==SecurityEvent.scanFailed),true);
+      }
 
       final returnTransfer = receiver.sendFiles(replyTo, [_TestFile()]);
       final returnFile = await _waitFor(() => sender.pending);
