@@ -126,6 +126,9 @@ void main() {
         scanFile:(file)async{
           expect(await file.readAsString(),'hello');
           scans++;
+          if (Platform.isWindows && Platform.environment['LB_TEST_DEFENDER'] == '1' && scans == 1) {
+            return scanWithDefender(file);
+          }
           return scanResult;
         },
         storageDirectory: Directory('${destination.path}/receiver'),
@@ -242,11 +245,20 @@ void main() {
       expect(receiver.history.single.peer, 'Sending PC');
       if(Platform.isWindows || Platform.isLinux){
         expect(scans,1);
+        expect(HistoryItem.fromJson(receiver.history.single.toJson()).scannedBy, scannerName);
+        expect(receiver.audit.any((e) => e.event == SecurityEvent.scanned), true);
         scanResult=ScanResult.unavailable;
         final denied=sender.sendFiles(other,[_TestFile('scan-unavailable.txt')]);
         receiver.resolve(await _waitFor(()=>receiver.pending),true);
         await denied;
         expect(scans,2);
+        scanResult = ScanResult.rejected;
+        final rejected = sender.sendFiles(other, [_TestFile('scan-rejected.txt')]);
+        receiver.resolve(await _waitFor(() => receiver.pending), true);
+        await rejected;
+        expect(scans, 3);
+        expect(await File('${destination.path}/scan-rejected.txt').exists(), false);
+        expect(receiver.audit.any((e) => e.event == SecurityEvent.scanDenied), true);
         expect(await File('${destination.path}/scan-unavailable.txt').exists(),false);
         expect(receiver.audit.any((e)=>e.event==SecurityEvent.scanFailed),true);
       }

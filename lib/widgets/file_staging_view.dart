@@ -82,6 +82,8 @@ class FileStagingModal extends StatelessWidget {
         final canSend = items.isNotEmpty && hasTarget && !controller.isTransferring;
 
         return Center(
+          widthFactor: 1,
+          heightFactor: 1,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: isDesktopLayout ? 560 : 520,

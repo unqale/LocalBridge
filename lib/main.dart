@@ -68,8 +68,8 @@ part 'pages/span_secondary_pages.dart';
 const int kDefaultPort = 53317;
 const String kAppId = 'localbridge';
 const String kAppName = 'LocalBridge';
-const String kVersion = '3.1.0';
-const String kVersionBadge = '3.1.0';
+const String kVersion = '3.1.0-beta.2';
+const String kVersionBadge = '3.1.0-beta.2';
 
 /// Compile-time Demo Mode flag (`--dart-define=LB_DEMO=true`, debug/profile ONLY, §19).
 /// Excluded from release builds via `if (!kReleaseMode && kLbDemoMode)`.
@@ -132,12 +132,12 @@ const List<ChangelogItem> kChangelog = [
   ChangelogItem(
     kVersion,
     {
-      AppLang.english: 'v3.1.0 Stable — Brand Refresh, Native QR Engine & LocalBridge Web',
-      AppLang.turkish: 'v3.1.0 Stable — Yeni Tasarım Sistemi, Bağımsız QR Motoru ve LocalBridge Web',
-      AppLang.russian: 'v3.1.0 Stable — Обновлённый дизайн, QR-движок и LocalBridge Web',
-      AppLang.german: 'v3.1.0 Stable — Neues Designsystem, Native QR-Engine & LocalBridge Web',
-      AppLang.spanish: 'v3.1.0 Stable — Nuevo diseño, motor QR nativo y LocalBridge Web',
-      AppLang.french: 'v3.1.0 Stable — Nouvelle identité, moteur QR natif et LocalBridge Web',
+      AppLang.english: 'v3.1.0-beta.2 — Brand Refresh, Native QR Engine & LocalBridge Web',
+      AppLang.turkish: 'v3.1.0-beta.2 — Yeni Tasarım Sistemi, Bağımsız QR Motoru ve LocalBridge Web',
+      AppLang.russian: 'v3.1.0-beta.2 — Обновлённый дизайн, QR-движок и LocalBridge Web',
+      AppLang.german: 'v3.1.0-beta.2 — Neues Designsystem, Native QR-Engine & LocalBridge Web',
+      AppLang.spanish: 'v3.1.0-beta.2 — Nuevo diseño, motor QR nativo y LocalBridge Web',
+      AppLang.french: 'v3.1.0-beta.2 — Nouvelle identité, moteur QR natif et LocalBridge Web',
     },
     {
       AppLang.english: [
@@ -2162,7 +2162,7 @@ class Settings extends ChangeNotifier {
     final v = resolvedAccent.toARGB32() & 0x00FFFFFF;
     return '#${v.toRadixString(16).toUpperCase().padLeft(6, '0')}';
   }
-  bool defenderScan = false;
+  bool defenderScan = Platform.isWindows;
   bool clamScan = false;
   bool get scanEnabled => Platform.isLinux ? clamScan : Platform.isWindows && defenderScan;
   int lockMinutes=0;
@@ -2314,7 +2314,7 @@ class Settings extends ChangeNotifier {
           ? (j['customAccent'] as int) | 0xFF000000
           : null;
       clamScan=j['clamScan']==true;
-      defenderScan=j['defenderScan']==true;
+      defenderScan = (j['defenderScan'] as bool?) ?? Platform.isWindows;
       lockMinutes=Platform.isLinux ? 0 : lockChoices.firstWhere((n)=>n==j['lockMinutes'],orElse:()=>0);
       protectMode = j['protectMode'] == true;
       requireIncomingTls = j['requireIncomingTls'] == true;
@@ -2583,7 +2583,7 @@ class Settings extends ChangeNotifier {
       accent = 0;
       customAccent = null;
       clamScan=false;
-      defenderScan=false;
+      defenderScan = Platform.isWindows;
       lockMinutes=0;
       protectMode = false;
       requireIncomingTls = false;
@@ -3006,6 +3006,7 @@ class HistoryItem {
   final String? path;
   final String status; // 'completed', 'failed', 'cancelled'
   final String? errorDetail;
+  final String? scannedBy;
 
   HistoryItem(
     this.name,
@@ -3016,6 +3017,7 @@ class HistoryItem {
     this.path, {
     this.status = 'completed',
     this.errorDetail,
+    this.scannedBy,
   });
 
   Map<String, dynamic> toJson() => {
@@ -3026,6 +3028,7 @@ class HistoryItem {
         'time': time.millisecondsSinceEpoch,
         'path': path,
         'status': status,
+        if (scannedBy != null) 'scannedBy': scannedBy,
         if (errorDetail != null && errorDetail!.isNotEmpty) 'errorDetail': errorDetail,
       };
 
@@ -3038,6 +3041,7 @@ class HistoryItem {
         j['path'] as String?,
         status: (j['status'] as String?) ?? 'completed',
         errorDetail: j['errorDetail'] as String?,
+        scannedBy: j['scannedBy'] as String?,
       );
 }
 
@@ -5291,6 +5295,8 @@ class DropService extends ChangeNotifier {
     final sw = Stopwatch()..start();
     var rxCancelled = false;
     var integrityFailed = false;
+    final scanAtStart = cfg.scanEnabled;
+    String? scannedBy;
     final activeTransfer = _registerTransfer(
       fileName: s.names[idx],
       peerName: s.from,
@@ -5427,10 +5433,15 @@ class DropService extends ChangeNotifier {
       if (rxCancelled || !online || _disposed || !identical(_sessions[sid], s)) {
         throw const FileSystemException('Transfer cancelled');
       }
-      if (cfg.scanEnabled) {
+      if (scanAtStart || cfg.scanEnabled) {
         _setStatus(cfg.language==AppLang.turkish ? '$scannerName tarıyor…' : 'Scanning with $scannerName…');
         _notify();
-        final verdict=await scanFile(tempFile);
+        ScanResult verdict;
+        try {
+          verdict = await scanFile(tempFile);
+        } catch (_) {
+          verdict = ScanResult.unavailable;
+        }
         if(verdict!=ScanResult.clean){
           integrityFailed=true;
           _logSecurity(verdict==ScanResult.rejected?SecurityEvent.scanDenied:SecurityEvent.scanFailed);
@@ -5441,6 +5452,7 @@ class DropService extends ChangeNotifier {
         if(rxCancelled || !online || _disposed || !identical(_sessions[sid],s)){
           throw const FileSystemException('Transfer cancelled');
         }
+        scannedBy = scannerName;
         _logSecurity(SecurityEvent.scanned);
       }
       await PlatformBridge.replaceFileAtomically(tempFile, target);
@@ -5524,7 +5536,10 @@ class DropService extends ChangeNotifier {
     final allDone = s.completed.length == s.names.length;
     if (allDone) _sessions.remove(sid);
     progress = null;
-    final savedMsg = cfg.tr('stageSavedTo').replaceAll('{path}', target.path);
+    final savedPath = cfg.tr('stageSavedTo').replaceAll('{path}', target.path);
+    final savedMsg = scannedBy == null
+        ? savedPath
+        : '$scannedBy ✓ · $savedPath';
     _setStatus(savedMsg, StatusKind.success);
     _buzz();
     _addHistory(
@@ -5535,6 +5550,7 @@ class DropService extends ChangeNotifier {
         s.from,
         DateTime.now(),
         target.path,
+        scannedBy: scannedBy,
         status: 'completed',
       ),
     );
@@ -9891,17 +9907,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         MediaQuery.sizeOf(context).width >= kWideBreakpoint;
     try {
       if (isWide) {
-        final t = LbTokens.of(context);
         await showLbDialog<bool>(
           context: context,
           barrierDismissible: !staging.isTransferring,
           builder: (ctx) => Dialog(
-            backgroundColor: t.glassStrong,
-            surfaceTintColor: t.transparent,
-            shape: lbSquircleShape(
-              LbRadius.xl,
-              side: BorderSide(color: t.hairlineStrong),
-            ),
+            key: const ValueKey('staging-dialog'),
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            elevation: 0,
+            insetPadding: const EdgeInsets.all(8),
             child: ListenableBuilder(
               listenable: svc,
               builder: (context, _) {

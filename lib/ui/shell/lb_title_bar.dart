@@ -10,7 +10,7 @@ import 'lb_backdrop.dart';
 /// - Left: 22px static [LbBridgeMark.app] with 6s breathing accent halo + wordmark.
 /// - Center: Glass Deck Readout (LED, status, peers, live sparkline with idle
 ///   pulse dot, or compact [LbProgress] + middle-ellipsis preserving ext & last 6 chars).
-/// - Right: mono clock, theme toggle (emits global anchor for §16 theme wave),
+/// - Right: mono clock,
 ///   Global Connect, Pin & Mini, flat 46x40 Windows controls (Close hover red).
 class LbTitleBar extends StatefulWidget {
   final bool online;
@@ -83,7 +83,7 @@ class LbTitleBar extends StatefulWidget {
 }
 
 class _LbTitleBarState extends State<LbTitleBar> {
-  final GlobalKey _themeBtnKey = GlobalKey();
+
   Timer? _clockTimer;
   DateTime _now = DateTime.now();
 
@@ -99,18 +99,6 @@ class _LbTitleBarState extends State<LbTitleBar> {
   void dispose() {
     _clockTimer?.cancel();
     super.dispose();
-  }
-
-  void _handleThemeTap() {
-    if (widget.onToggleThemeWithOrigin != null) {
-      final box = _themeBtnKey.currentContext?.findRenderObject() as RenderBox?;
-      final origin = box != null
-          ? box.localToGlobal(box.size.center(Offset.zero))
-          : Offset.zero;
-      widget.onToggleThemeWithOrigin!(origin);
-    } else {
-      widget.onToggleTheme();
-    }
   }
 
   String _formatClock() {
@@ -211,20 +199,6 @@ class _LbTitleBarState extends State<LbTitleBar> {
                     _formatClock(),
                     key: const ValueKey('title-live-clock'),
                     style: t.monoS.copyWith(color: t.inkFaint),
-                  ),
-                ),
-              if (w >= 480)
-                KeyedSubtree(
-                  key: _themeBtnKey,
-                  child: LbIconButton(
-                    key: const ValueKey('title-theme-btn'),
-                    icon: widget.isDark
-                        ? PhosphorIconsRegular.sun
-                        : PhosphorIconsRegular.moon,
-                    tooltip: widget.tr('theme'),
-                    size: 30,
-                    iconSize: 15.5,
-                    onTap: _handleThemeTap,
                   ),
                 ),
               if (w >= 540)

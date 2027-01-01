@@ -25,7 +25,11 @@ Future<ScanResult> scanWithDefender(File file) async {
   try {
     for (final executable in roots) {
       if (!await File(executable).exists()) continue;
-      if (!await file.exists()) return ScanResult.rejected;
+      if (await FileSystemEntity.type(file.path, followLinks: false) !=
+          FileSystemEntityType.file) {
+        return ScanResult.rejected;
+      }
+      final before = await file.stat();
       final process = await Process.start(executable, [
         '-Scan',
         '-ScanType',
@@ -43,7 +47,17 @@ Future<ScanResult> scanWithDefender(File file) async {
           return -1;
         },
       );
-      if (code == 0 && await file.exists()) return ScanResult.clean;
+      if (code == 0) {
+        final after = await file.stat();
+        if (after.type == FileSystemEntityType.file &&
+            before.size == after.size &&
+            before.modified == after.modified &&
+            await FileSystemEntity.type(file.path, followLinks: false) ==
+                FileSystemEntityType.file) {
+          return ScanResult.clean;
+        }
+        return ScanResult.unavailable;
+      }
       return code == 2 ? ScanResult.rejected : ScanResult.unavailable;
     }
   } on FileSystemException {

@@ -1116,7 +1116,7 @@ void main() {
           expect(find.byType(LbTitleBar), findsOneWidget);
           expect(find.byKey(const ValueKey('title-deck-readout')), findsNothing);
           expect(find.byKey(const ValueKey('title-live-clock')), findsOneWidget);
-          expect(find.byKey(const ValueKey('title-theme-btn')), findsOneWidget);
+          expect(find.byKey(const ValueKey('title-theme-btn')), findsNothing);
           expect(find.byKey(const ValueKey('win-pin-btn')), findsOneWidget);
           expect(find.byKey(const ValueKey('win-mini-btn')), findsOneWidget);
           expect(find.byKey(const ValueKey('win-minimize-btn')), findsOneWidget);

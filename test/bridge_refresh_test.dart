@@ -2,6 +2,9 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:localbridge/ui/foundation/lb_clock.dart';
+import 'package:localbridge/ui/kit/span_dial.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localbridge/main.dart';
 import 'package:localbridge/ui/shell/local_device_panel.dart';
@@ -87,6 +90,47 @@ void main() {
       );
     },
   );
+
+  testWidgets('Empty radar ticks between ambient frames', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body:
+        RadarView(peers: [], online: true))));
+    await tester.pump(const Duration(milliseconds: 16));
+    final before = LbClock.instance.seconds;
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(LbClock.instance.seconds, greaterThan(before));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Large Windows drop has one compact transparent dialog', (tester) async {
+    tester.view.physicalSize = const Size(2450, 1380);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final cfg = Settings()..bootAnim = 0..startOnline = false;
+    await tester.pumpWidget(LocalBridgeApp(settings: cfg));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('title-live-clock')), findsOneWidget);
+    expect(find.byKey(const ValueKey('title-theme-btn')), findsNothing);
+    await tester.runAsync(() async {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'localbridge/window',
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall('onFilesDropped', [File('pubspec.yaml').absolute.path])),
+        (_) {},
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final dialog = find.byKey(const ValueKey('staging-dialog'));
+    expect(tester.widget<Dialog>(dialog).backgroundColor, Colors.transparent);
+    final plate = find.descendant(of: dialog, matching: find.byType(Material)).first;
+    expect(tester.getSize(plate).width, lessThanOrEqualTo(560));
+    expect(tester.getSize(plate).height, lessThanOrEqualTo(640));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  }, skip: !Platform.isWindows);
 
   for (final w in [320, 390, 1024, 1366]) {
     testWidgets('Home and internet guide at $w', (tester) async {

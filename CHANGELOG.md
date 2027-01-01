@@ -2,6 +2,13 @@
 
 All notable changes to **LocalBridge** are documented in this file.
 
+## [3.1.0-beta.2] - Pre-release
+
+- Sync the visible radar sweep to display frames and preserve its position when scanning starts or stops.
+- Keep the desktop transfer dialog compact and remove the theme shortcut next to the clock.
+- Enable Defender scanning by default on Windows for new settings. Respect existing preferences and record the successful scanner in History.
+- Reject transfers if a configured scanner fails or the Windows file changes during scanning.
+
 ## [3.1.0] - Pre-release
 
 ### Linux and security

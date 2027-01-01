@@ -8,7 +8,7 @@
 
 Direct file sharing and device-to-device messaging for Windows, Linux and Android.
 
-[![Version](https://img.shields.io/badge/Version-3.1.0%20Pre--release-2563EB?style=flat-square)](https://github.com/unqale/LocalBridge/releases)
+[![Version](https://img.shields.io/badge/Version-3.1.0--beta.2%20Pre--release-2563EB?style=flat-square)](https://github.com/unqale/LocalBridge/releases)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20Android-475569?style=flat-square)](#download)
 [![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](LICENSE)
@@ -28,7 +28,13 @@ Transfer files, discover nearby devices, exchange messages and share downloads t
 Built with Flutter and native platform integrations, LocalBridge aims to deliver a consistent experience across Windows, Linux and Android.
 
 > [!IMPORTANT]
-> **LocalBridge 3.1.0 Pre-release** is a preview release focused on local-network connectivity. Internet connections remain experimental. Hosted relay services, public Desk Code lookup and remote desktop control are not currently included.
+> **LocalBridge 3.1.0-beta.2** is a preview release focused on local-network connectivity. Internet connections remain experimental. Hosted relay services, public Desk Code lookup and remote desktop control are not currently included.
+
+## New in v3.1.0-beta.2
+
+- The radar uses the same display clock with and without nearby devices. Starting or stopping a scan preserves the sweep position.
+- The desktop transfer dialog sizes itself to the file list. Theme controls remain in Settings → Appearance.
+- New Windows configurations enable Defender scanning by default. Existing preferences are preserved. Check **History** for the scanner name on verified incoming transfers. An enabled scan must complete successfully before delivery.
 
 ## New in v3.1.0
 
@@ -130,7 +136,7 @@ Search by filename or device name and open the saved file location directly.
 
 ## Download
 
-Open [LocalBridge v3.1.0 Pre-release](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0) and expand **Assets**. Use the checksum file to verify your download. These are preview builds.
+Open [v3.1.0-beta.2](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0-beta.2) for Windows and Android. Linux x86-64 packages are available in the [v3.1.0 preview](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0). Expand **Assets** and use the matching checksum file to verify your download.
 
 | Platform | Package |
 | --- | --- |
@@ -138,7 +144,7 @@ Open [LocalBridge v3.1.0 Pre-release](https://github.com/unqale/LocalBridge/rele
 | Ubuntu 22.04+ and Debian 12+ | `localbridge_3.1.0-1_amd64.deb` |
 | Fedora x86_64 | `localbridge-3.1.0-1.x86_64.rpm` |
 | Arch Linux and CachyOS x86_64 | `localbridge-3.1.0-1-x86_64.pkg.tar.zst` |
-| Android | See the [Android build instructions](#build-for-android) for split APKs. |
+| Android | Split APKs for arm64-v8a, armeabi-v7a and x86_64 |
 
 ### Linux installation
 
@@ -168,7 +174,7 @@ Keep the accompanying DLL files and `data` directory alongside the executable.
 
 ### Android builds
 
-This preview includes Android source only. If you build the APKs locally, choose the one matching your device architecture.
+Download the APK matching your device architecture.
 
 For compatible modern Android devices, select ARM64. Check the device ABI before installing.
 

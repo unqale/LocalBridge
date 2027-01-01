@@ -2525,6 +2525,9 @@ class _HistoryPageState extends State<HistoryPage> {
                       ),
                     ],
                   ),
+                  if (!h.sent && h.scannedBy != null)
+                    Text('✓ ${h.scannedBy}', style: t.caption.copyWith(color: t.success),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
                   if (isFailed && (h.errorDetail ?? '').isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(

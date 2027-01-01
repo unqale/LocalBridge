@@ -349,8 +349,8 @@ abstract final class RadarGeometry {
 /// - Links: smooth curved accent gradient arcs from shield base to each peer (NO bridge suspenders!).
 /// - Active transfer: glowing dots flow smoothly along the arc proportional to throughput.
 /// - Idle connected peer: single gentle sparkle passes along the arc every 4s (§7.2).
-/// - Sweep wedge: accent 14% -> 0%, slow 6s idle sweep when focused & non-Lite,
-///   faster 2.2s when actively scanning. Driven via `CustomPainter(repaint: LbClock.instance.ambient)`
+/// - Sweep wedge: accent 14% -> 0%, smooth 4s idle sweep when focused & non-Lite,
+///   faster 2.2s when actively scanning. Driven via `CustomPainter(repaint: LbClock.instance.active)`
 ///   inside `RepaintBoundary` — ZERO widget rebuilds!
 /// - Narrow viewports (<520px): unlabeled platform-glyph nodes + tap inspection card + 1-line summary.
 class RadarView extends StatefulWidget {
@@ -425,6 +425,7 @@ class _RadarViewState extends State<RadarView> {
   final Map<String, double> _peerBirthSec = {};
   double _onlineBirthSec = -10.0;
   double _pingTriggerSec = -10.0;
+  double _phaseOffset = 0;
 
   @override
   void initState() {
@@ -445,6 +446,11 @@ class _RadarViewState extends State<RadarView> {
     if (widget.online && !old.online) {
       _onlineBirthSec = now;
       _pingTriggerSec = now;
+    }
+    if (old.scanning != widget.scanning) {
+      final oldPeriod = old.scanning ? 2.2 : 4.0;
+      final newPeriod = widget.scanning ? 2.2 : 4.0;
+      _phaseOffset = (_phaseOffset + now / oldPeriod - now / newPeriod) % 1.0;
     }
     if (widget.scanning && !old.scanning) {
       _pingTriggerSec = now;
@@ -524,20 +530,11 @@ class _RadarViewState extends State<RadarView> {
     }
 
     final hoveredId = widget.hoveredPeerId ?? _localHoverId;
-    final hasActiveTransfer = widget.peers.any((p) => p.transferProgress != null);
-    final pingLive =
-        widget.online && (LbClock.instance.seconds - _pingTriggerSec < 1.50);
-
-    // Live-but-cheap (§7.2, §11): when online & focused & non-Lite, canvas repaints
-    // smoothly on LbClock.ambient (30fps) or LbClock.active (60fps during active transfer/scan/ping)
-    // with ZERO widget tree rebuilds!
-    final Listenable? canvasClock = (!widget.online || t.disableEffects)
-        ? null
-        : (hasActiveTransfer || widget.scanning || pingLive
+    // Keep the isolated radar layer on vsync, including when no peers are nearby.
+    final Listenable? canvasClock =
+        widget.online && !t.disableEffects && TickerMode.of(context)
             ? LbClock.instance.active
-            : widget.peers.isEmpty
-                ? LbClock.instance.slowAmbient
-                : LbClock.instance.ambient);
+            : null;
 
     final platform = widget.localPlatform ??
         ((Theme.of(context).platform == TargetPlatform.android ||
@@ -646,6 +643,7 @@ class _RadarViewState extends State<RadarView> {
                             hoveredPeerId: hoveredId,
                             peerProgress: peerProgress,
                             pingTriggerSec: _pingTriggerSec,
+                            phaseOffset: _phaseOffset,
                             animate: !t.disableEffects,
                             repaint: canvasClock,
                           ),
@@ -1630,6 +1628,7 @@ class _RadarViewPainter extends CustomPainter {
   final String? hoveredPeerId;
   final Map<String, double> peerProgress;
   final double pingTriggerSec;
+  final double phaseOffset;
   final bool animate;
 
   _RadarViewPainter({
@@ -1643,6 +1642,7 @@ class _RadarViewPainter extends CustomPainter {
     required this.hoveredPeerId,
     required this.peerProgress,
     required this.pingTriggerSec,
+    required this.phaseOffset,
     required this.animate,
     super.repaint,
   });
@@ -1654,8 +1654,8 @@ class _RadarViewPainter extends CustomPainter {
 
     // 1. Silky directional sweep wedge + crisp leading ray + phosphor rim beacon dot
     if (animate) {
-      final period = scanning ? 2.2 : 5.4;
-      final phase = (sec / period) % 1.0;
+      final period = scanning ? 2.2 : 4.0;
+      final phase = (sec / period + phaseOffset) % 1.0;
       final edgeFade = phase < 0.08
           ? (phase / 0.08)
           : (phase > 0.90 ? ((1.0 - phase) / 0.10) : 1.0);
@@ -1938,6 +1938,7 @@ class _RadarViewPainter extends CustomPainter {
       old.placed != placed ||
       old.selectedPeerId != selectedPeerId ||
       old.hoveredPeerId != hoveredPeerId ||
+      old.phaseOffset != phaseOffset ||
       old.pingTriggerSec != pingTriggerSec ||
       old.animate != animate;
 }
