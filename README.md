@@ -155,7 +155,7 @@ sudo dnf install ./localbridge-3.1.0-1.x86_64.rpm
 sudo pacman -U ./localbridge-3.1.0-1-x86_64.pkg.tar.zst
 ```
 
-Open LocalBridge from the application menu or run `localbridge` as your desktop user. The unsigned preview packages require GTK 3, glibc 2.34+ and an OpenGL ES driver. See the [Turkish Linux guide](LINUX.md).
+Open LocalBridge from the application menu or run `localbridge` as your desktop user. The unsigned preview packages require GTK 3, glibc 2.34+ and an OpenGL ES driver. See the [Linux installation guide](LINUX.md).
 
 ### Windows Installation
 
