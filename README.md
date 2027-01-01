@@ -136,14 +136,14 @@ Search by filename or device name and open the saved file location directly.
 
 ## Download
 
-Open [v3.1.0-beta.2](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0-beta.2) for Windows and Android. Linux x86-64 packages are available in the [v3.1.0 preview](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0). Expand **Assets** and use the matching checksum file to verify your download.
+Open [v3.1.0-beta.2](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0-beta.2) for Windows, Android and Linux x86-64. Linux package revision 2 corresponds to Beta 2. Expand **Assets** and use the matching checksum file to verify your download.
 
 | Platform | Package |
 | --- | --- |
 | Windows x64 | ZIP |
-| Ubuntu 22.04+ and Debian 12+ | `localbridge_3.1.0-1_amd64.deb` |
-| Fedora x86_64 | `localbridge-3.1.0-1.x86_64.rpm` |
-| Arch Linux and CachyOS x86_64 | `localbridge-3.1.0-1-x86_64.pkg.tar.zst` |
+| Ubuntu 22.04+ and Debian 12+ | `localbridge_3.1.0-2_amd64.deb` |
+| Fedora x86_64 | `localbridge-3.1.0-2.x86_64.rpm` |
+| Arch Linux and CachyOS x86_64 | `localbridge-3.1.0-2-x86_64.pkg.tar.zst` |
 | Android | Split APKs for arm64-v8a, armeabi-v7a and x86_64 |
 
 ### Linux installation
@@ -152,13 +152,13 @@ Choose **one** command in the directory where you downloaded the package.
 
 ```sh
 # Ubuntu or Debian
-sudo apt install ./localbridge_3.1.0-1_amd64.deb
+sudo apt install ./localbridge_3.1.0-2_amd64.deb
 
 # Fedora
-sudo dnf install ./localbridge-3.1.0-1.x86_64.rpm
+sudo dnf install ./localbridge-3.1.0-2.x86_64.rpm
 
 # Arch Linux or CachyOS
-sudo pacman -U ./localbridge-3.1.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./localbridge-3.1.0-2-x86_64.pkg.tar.zst
 ```
 
 Open LocalBridge from the application menu or run `localbridge` as your desktop user. The unsigned preview packages require GTK 3, glibc 2.34+ and an OpenGL ES driver. See the [Linux installation guide](LINUX.md).

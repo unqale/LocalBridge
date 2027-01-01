@@ -2,15 +2,15 @@
 
 ## Install LocalBridge
 
-Download the package for your distribution and `SHA256SUMS.txt` from the [v3.1.0 pre-release](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0). These unsigned preview builds require GTK 3, glibc 2.34 or later, and a working OpenGL ES driver. There is no ARM Linux build for this release.
+Download the package for your distribution and `SHA256SUMS.txt` from the [v3.1.0-beta.2 pre-release](https://github.com/unqale/LocalBridge/releases/tag/v3.1.0-beta.2). Linux package revision 2 corresponds to Beta 2. These unsigned preview builds require GTK 3, glibc 2.34 or later, and a working OpenGL ES driver. There is no ARM Linux build for this release.
 
 Open a terminal in the download directory and run `sha256sum --check --ignore-missing SHA256SUMS.txt`. Confirm that your package is listed as `OK` before running the matching installation command.
 
 | Distribution | Installation command |
 | --- | --- |
-| Ubuntu 22.04+ or Debian 12+ | `sudo apt install ./localbridge_3.1.0-1_amd64.deb` |
-| Fedora | `sudo dnf install ./localbridge-3.1.0-1.x86_64.rpm` |
-| Arch Linux or CachyOS | `sudo pacman -U ./localbridge-3.1.0-1-x86_64.pkg.tar.zst` |
+| Ubuntu 22.04+ or Debian 12+ | `sudo apt install ./localbridge_3.1.0-2_amd64.deb` |
+| Fedora | `sudo dnf install ./localbridge-3.1.0-2.x86_64.rpm` |
+| Arch Linux or CachyOS | `sudo pacman -U ./localbridge-3.1.0-2-x86_64.pkg.tar.zst` |
 
 Open **LocalBridge** from the applications menu or run `localbridge` as your regular user. The application is installed in `/opt/localbridge`. To uninstall it, remove the `localbridge` package with your distribution's package manager.
 
