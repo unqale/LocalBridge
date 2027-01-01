@@ -132,15 +132,53 @@ const List<ChangelogItem> kChangelog = [
   ChangelogItem(
     kVersion,
     {
-      AppLang.english: 'v3.1.0-beta.2 — Brand Refresh, Native QR Engine & LocalBridge Web',
-      AppLang.turkish: 'v3.1.0-beta.2 — Yeni Tasarım Sistemi, Bağımsız QR Motoru ve LocalBridge Web',
-      AppLang.russian: 'v3.1.0-beta.2 — Обновлённый дизайн, QR-движок и LocalBridge Web',
-      AppLang.german: 'v3.1.0-beta.2 — Neues Designsystem, Native QR-Engine & LocalBridge Web',
-      AppLang.spanish: 'v3.1.0-beta.2 — Nuevo diseño, motor QR nativo y LocalBridge Web',
-      AppLang.french: 'v3.1.0-beta.2 — Nouvelle identité, moteur QR natif et LocalBridge Web',
+      AppLang.english: 'Radar, transfers and Defender',
+      AppLang.turkish: 'Radar, aktarım ve Defender',
+      AppLang.russian: 'Радар, передача и Defender',
+      AppLang.german: 'Radar, Übertragung und Defender',
+      AppLang.spanish: 'Radar, transferencias y Defender',
+      AppLang.french: 'Radar, transferts et Defender',
     },
     {
       AppLang.english: [
+        'The radar moves smoothly between scans. The transfer window stays compact. Theme controls are in Settings.',
+        'Windows enables Defender for new installations. History shows successful scans. Failed scans block the transfer.',
+      ],
+      AppLang.turkish: [
+        'Radar taramalar arasında da akıcı. Aktarım penceresi küçültüldü. Temayı Ayarlar bölümünden değiştirebilirsin.',
+        'Yeni Windows kurulumlarında Defender açık. Başarılı taramalar geçmişte görünür. Tarama başarısız olursa aktarım engellenir.',
+      ],
+      AppLang.russian: [
+        'Радар движется плавно между поисками. Окно передачи стало компактнее. Выбор темы доступен в настройках.',
+        'В новых установках Windows включён Defender. Успешные проверки видны в истории. Ошибка проверки блокирует передачу.',
+      ],
+      AppLang.german: [
+        'Das Radar läuft zwischen Suchvorgängen flüssig. Der Transferdialog ist kompakter. Designs sind in den Einstellungen verfügbar.',
+        'Bei Neuinstallationen unter Windows ist Defender aktiv. Erfolgreiche Prüfungen erscheinen im Verlauf. Fehler blockieren die Übertragung.',
+      ],
+      AppLang.spanish: [
+        'El radar fluye entre búsquedas. La ventana de transferencia es más compacta. Los temas están en Ajustes.',
+        'Defender está activo en instalaciones nuevas de Windows. El historial muestra análisis correctos. Si el análisis falla, se bloquea la transferencia.',
+      ],
+      AppLang.french: [
+        'Le radar reste fluide entre les recherches. La fenêtre de transfert est plus compacte. Les thèmes restent dans les paramètres.',
+        'Defender est actif sur les nouvelles installations Windows. Les analyses réussies figurent dans l’historique. Un échec bloque le transfert.',
+      ],
+    },
+  ),
+  ChangelogItem(
+    '3.1.0-beta.1',
+    {
+      AppLang.english: 'v3.1.0-beta.1 — Brand Refresh, Native QR Engine & LocalBridge Web',
+      AppLang.turkish: 'v3.1.0-beta.1 — Yeni Tasarım Sistemi, Bağımsız QR Motoru ve LocalBridge Web',
+      AppLang.russian: 'v3.1.0-beta.1 — Обновлённый дизайн, QR-движок и LocalBridge Web',
+      AppLang.german: 'v3.1.0-beta.1 — Neues Designsystem, Native QR-Engine & LocalBridge Web',
+      AppLang.spanish: 'v3.1.0-beta.1 — Nuevo diseño, motor QR nativo y LocalBridge Web',
+      AppLang.french: 'v3.1.0-beta.1 — Nouvelle identité, moteur QR natif et LocalBridge Web',
+    },
+    {
+      AppLang.english: [
+        'Linux packages with optional ClamAV scanning.',
         'Unified Charcoal (#0B0D14), Steel Blue (#6E8BAF), and Slate (#A7B6C9) design system across Dark, Light, and AMOLED themes with refined metallic bridge icons.',
         'New Home dashboard with quick actions, interactive real-device radar, live transfer throughput graph, active transfers with real speed & ETA, quick security controls, and connection status.',
         'Native QR Sharing Engine with Quick Share, Secure Share (server-verified PIN), and Private Share (PIN + real-time download approval), expiry timers, live receiver management, and token regeneration.',
@@ -148,6 +186,7 @@ const List<ChangelogItem> kChangelog = [
         'Improved transfer engine with concurrent transfer tracking, disk-full detection, recursive folder staging, device deduplication, and measured RTT signal indicators.',
       ],
       AppLang.turkish: [
+        'Linux paketleri ve isteğe bağlı ClamAV taraması eklendi.',
         'Charcoal (#0B0D14), Steel Blue (#6E8BAF) ve Slate (#A7B6C9) paletiyle Koyu, Açık ve AMOLED temalarında ortak tasarım sistemi ve yenilenen metalik köprü ikonları.',
         'Hızlı eylemler, gerçek cihaz radarı, canlı aktarım hızı grafiği, hız ve kalan süreli aktif aktarımlar, hızlı güvenlik ayarları ve bağlantı durumu içeren yeni Ana Ekran.',
         'Hızlı, Güvenli (sunucu taraflı PIN) ve Özel (PIN + anlık indirme onayı) modları, süre sınırı, bağlı alıcı yönetimi ve oturum yenileme destekli bağımsız QR Paylaşım motoru.',
@@ -155,24 +194,28 @@ const List<ChangelogItem> kChangelog = [
         'Eş zamanlı aktarım takibi, yetersiz depolama algılama, klasör paylaşımı, tekrarlanan cihazları önleme ve gerçek gecikme ölçümüyle sinyal göstergeleri.',
       ],
       AppLang.russian: [
+        'Пакеты Linux с поддержкой проверки ClamAV.',
         'Единая система дизайна Charcoal (#0B0D14), Steel Blue (#6E8BAF) и Slate (#A7B6C9) для тёмной, светлой и AMOLED тем с обновлёнными иконками моста.',
         'Новый главный экран с быстрыми действиями, интерактивным радаром реальных устройств, графиком скорости передачи и активными передачами с расчётом ETA.',
         'Независимый QR-движок: Quick, Secure (PIN) и Private (PIN + одобрение загрузок), таймер, список подключённых браузеров и обновление QR-токена.',
         'Встроенный офлайн-интерфейс LocalBridge Web с безопасным предпросмотром, поддержкой HTTP Range и потоковой ZIP-выгрузкой нескольких файлов.',
       ],
       AppLang.german: [
+        'Linux-Pakete mit optionaler ClamAV-Prüfung.',
         'Einheitliches Designsystem in Charcoal (#0B0D14), Steel Blue (#6E8BAF) und Slate (#A7B6C9) für Dunkel-, Hell- und AMOLED-Modus mit neuen App-Icons.',
         'Neues Start-Dashboard mit Schnellaktionen, interaktivem Echtgeräte-Radar, Live-Durchsatzgrafik und aktiven Übertragungen inkl. Geschwindigkeit & ETA.',
         'Native QR-Freigabe-Engine mit Quick, Secure (PIN) und Private (PIN + Freigabe), Ablaufzeit, Empfängerliste und QR-Erneuerung.',
         'Autarke LocalBridge Web-Oberfläche ohne CDN mit sicherer Vorschau, fortsetzbaren HTTP-Range-Downloads und gestreamtem ZIP-Download.',
       ],
       AppLang.spanish: [
+        'Paquetes para Linux con análisis opcional de ClamAV.',
         'Sistema de diseño unificado Charcoal (#0B0D14), Steel Blue (#6E8BAF) y Slate (#A7B6C9) en temas Oscuro, Claro y AMOLED con nuevos iconos.',
         'Nueva pantalla de Inicio con acciones rápidas, radar interactivo real, gráfico de velocidad en vivo y transferencias activas con velocidad y tiempo restante.',
         'Motor nativo de Compartir QR con modos Quick, Secure (PIN) y Private (PIN + aprobación en tiempo real), temporizador y gestión de receptores.',
         'Interfaz web local sin dependencias externas con vista previa segura, descargas reanudables HTTP Range y descarga múltiple ZIP en flujo.',
       ],
       AppLang.french: [
+        'Paquets Linux avec analyse ClamAV facultative.',
         'Système de design unifié Charcoal (#0B0D14), Steel Blue (#6E8BAF) et Slate (#A7B6C9) pour les thèmes Sombre, Clair et AMOLED avec de nouvelles icônes.',
         'Nouvel écran Accueil avec actions rapides, radar interactif d’appareils réels, graphique de débit réel et transferts actifs avec vitesse et temps restant.',
         'Moteur QR natif avec modes Quick, Secure (PIN) et Private (PIN + approbation en temps réel), expiration, suivi des récepteurs et renouvellement QR.',

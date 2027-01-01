@@ -13,6 +13,14 @@ class _RealHttp extends HttpOverrides {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('What’s New keeps both 3.1 previews in release order', () {
+    expect(kChangelog.first.version, kVersion);
+    expect(kChangelog[1].version, '3.1.0-beta.1');
+    for (final language in AppLang.values) {
+      expect(kChangelog.first.lines(language).join(), contains('Defender'));
+      expect(kChangelog[1].lines(language).join(), contains('ClamAV'));
+    }
+  });
   testWidgets('Protocol panel fits narrow Turkish screens', (tester) async {
     final service = DropService(Settings()..language = AppLang.turkish);
     addTearDown(service.dispose);

@@ -9,7 +9,9 @@ All notable changes to **LocalBridge** are documented in this file.
 - Enable Defender scanning by default on Windows for new settings. Respect existing preferences and record the successful scanner in History.
 - Reject transfers if a configured scanner fails or the Windows file changes during scanning.
 
-## [3.1.0] - Pre-release
+- Restore the Beta 1 entry in the in-app release history.
+
+## [3.1.0] - Beta 1 (GitHub tag v3.1.0)
 
 ### Linux and security
 - Added Linux x64 packages for Ubuntu, Debian, Fedora, Arch and CachyOS.
